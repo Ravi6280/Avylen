@@ -1,7 +1,7 @@
 {% if poster.display_poster_url %}
-<img {% if detail %}class="detail-poster"{% else %}loading="lazy"{% endif %}
+<img {% if detail %}class="detail-poster" fetchpriority="high"{% else %}loading="lazy"{% endif %}
      src="{{ poster.display_poster_url }}" alt="{{ poster.title }} poster"
-     referrerpolicy="no-referrer"
+     decoding="async" referrerpolicy="no-referrer"
      onerror="this.nextElementSibling.style.display='flex';this.remove()">
 {% endif %}
 <div class="{% if detail %}detail-poster-fallback{% else %}poster-fallback{% endif %}"

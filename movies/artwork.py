@@ -9,10 +9,17 @@ from movies.models import ArtworkAsset
 
 
 def attach_display_posters(request, titles):
-    """Keep local personal-use URLs separate from reviewed artwork."""
+    """Keep attributed TMDB display separate from reviewed artwork."""
     titles = attach_approved_artwork(titles)
     index = {}
-    if (settings.DEBUG and not settings.ADS_ENABLED
+    if not settings.ADS_ENABLED and settings.TMDB_NONCOMMERCIAL_POSTERS:
+        try:
+            data = json.loads(settings.TMDB_NONCOMMERCIAL_POSTERS)
+            if isinstance(data, dict):
+                index = data
+        except ValueError:
+            pass
+    elif (settings.DEBUG and not settings.ADS_ENABLED
             and request.META.get("REMOTE_ADDR") in {"127.0.0.1", "::1"}
             and urlsplit("//" + request.get_host()).hostname in {"localhost", "127.0.0.1", "::1"}):
         try:
@@ -21,14 +28,16 @@ def attach_display_posters(request, titles):
                 index = data
         except (OSError, ValueError):
             pass
+    used_tmdb = False
     for title in titles:
         title.display_poster_url = title.approved_poster_url
         kind = "movie" if title.content_type == "movie" else "tv"
-        path = index.get(f"{kind}/{title.tmdb_id}")
+        path = index.get(f"{kind}/{title.tmdb_id}") if title.tmdb_id else None
         if (not title.display_poster_url and isinstance(path, str)
                 and re.fullmatch(r"/[a-zA-Z0-9_-]+[.](jpg|png|webp)", path)):
+            used_tmdb = True
             title.display_poster_url = "https://image.tmdb.org/t/p/w500" + path
-    return bool(index)
+    return used_tmdb
 
 
 def _get_asset_url(asset):

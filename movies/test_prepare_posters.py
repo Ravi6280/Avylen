@@ -48,6 +48,35 @@ class PosterTests(TestCase):
             request.META["REMOTE_ADDR"] = "192.0.2.1"
             self.assertFalse(attach_display_posters(request, [self.title]))
 
+    def test_noncommercial_render_posters(self):
+        from django.test import RequestFactory
+        from django.template.loader import render_to_string
+        from movies.artwork import attach_display_posters
+
+        request = RequestFactory().get("/")
+        paths = '{"movie/45":"/other.jpg","tv/45":"/example.jpg"}'
+        with self.settings(DEBUG=False, ADS_ENABLED=False, TMDB_NONCOMMERCIAL_POSTERS=paths):
+            self.assertTrue(attach_display_posters(request, [self.title]))
+            self.assertEqual(self.title.display_poster_url, "https://image.tmdb.org/t/p/w500/example.jpg")
+            self.assertIsNone(self.title.approved_poster_url)
+            self.assertFalse(ArtworkAsset.objects.exists())
+            html = render_to_string("poster_card.html", {"poster": self.title})
+            self.assertIn('loading="lazy"', html)
+            self.assertIn("onerror=", html)
+            self.assertIn("TMDB", render_to_string("poster_credits.html", {"tmdb_credits": True}))
+            with self.settings(ADS_ENABLED=True):
+                self.assertFalse(attach_display_posters(request, [self.title]))
+                self.assertIsNone(self.title.display_poster_url)
+
+    def test_bad_or_missing_paths_keep_title_cover(self):
+        from django.test import RequestFactory
+        from movies.artwork import attach_display_posters
+
+        for paths in ("bad", "[]", '{"tv/45":"https://example.com/a.jpg"}', '{"tv/45":5}', '{}'):
+            with self.subTest(paths=paths), self.settings(DEBUG=False, TMDB_NONCOMMERCIAL_POSTERS=paths):
+                self.assertFalse(attach_display_posters(RequestFactory().get("/"), [self.title]))
+                self.assertIsNone(self.title.display_poster_url)
+
     def test_preview(self):
         self.run_command(False)
         self.assertFalse(ArtworkAsset.objects.exists())

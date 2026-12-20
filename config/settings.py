@@ -208,6 +208,9 @@ AVYLEN_RECOMMENDATION_ALPHA = 0.9
 # AVYLEN advertising configuration.
 # Real advertisements remain disabled during development.
 ADS_ENABLED = False
+
+# An explicit, non-commercial deployment may supply TMDB paths without an API key.
+TMDB_NONCOMMERCIAL_POSTERS = os.getenv("TMDB_NONCOMMERCIAL_POSTERS", "")
 ADS_PROVIDER = "placeholder"
 ADSENSE_CLIENT_ID = ""
 ADS_TEST_MODE = not IS_PRODUCTION
