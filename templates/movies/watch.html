@@ -56,11 +56,24 @@
                 src="{{ embed_url }}"
                 title="NexStream player for {{ movie.title }}"
                 allow="autoplay; fullscreen; picture-in-picture"
-                sandbox="allow-scripts allow-same-origin allow-presentation"
+                {% if not unsandboxed %}sandbox="allow-scripts allow-same-origin allow-presentation"{% endif %}
                 allowfullscreen
                 referrerpolicy="strict-origin-when-cross-origin">
             </iframe>
         </div>
+        <form method="post">
+            {% csrf_token %}
+            {% if unsandboxed %}
+                <p>Compatibility mode is on. NexStream can open popups or redirect this tab.</p>
+                <button type="submit" class="btn-secondary" name="action" value="play">Restore sandbox</button>
+            {% else %}
+                <details>
+                    <summary>Player stuck loading?</summary>
+                    <p>Retry without the iframe sandbox for this video. NexStream may open popups or redirect this tab.</p>
+                    <button type="submit" class="btn-secondary" name="action" value="play_unsandboxed">Retry without sandbox</button>
+                </details>
+            {% endif %}
+        </form>
     {% else %}
         <form method="post">
             {% csrf_token %}

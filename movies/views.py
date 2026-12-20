@@ -235,7 +235,8 @@ def watch_title(request, slug):
     title = get_object_or_404(Title, slug=slug, is_published=True)
 
     available = _playback_available(title)
-    start = available and request.method == "POST" and request.POST.get("action") == "play"
+    action = request.POST.get("action") if request.method == "POST" else None
+    start = available and action in {"play", "play_unsandboxed"}
     api_key = settings.NEXSTREAM_API_KEY.strip()
 
     error = None
@@ -318,5 +319,6 @@ def watch_title(request, slug):
         "selected_season": selected_season,
         "selected_episode": selected_episode,
         "embed_url": embed_url,
+        "unsandboxed": action == "play_unsandboxed",
         "playback_error": error,
     })

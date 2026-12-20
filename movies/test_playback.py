@@ -36,6 +36,17 @@ class PlaybackTests(TestCase):
         self.assertNotContains(response, "allow-popups")
         self.assertIn("no-store", response["Cache-Control"])
 
+    def test_unsandboxed_retry_only_for_explicit_post(self):
+        url = "/watch/show/?season=0&episode=3"
+        response = self.client.post(url, {"action": "play_unsandboxed"})
+        self.assertContains(response, "/embed/tv/32/0/3?")
+        self.assertNotContains(response, "sandbox=")
+        self.assertContains(response, "Restore sandbox")
+        self.assertContains(self.play(url), "sandbox=")
+        self.assertNotContains(self.client.get(url + "&action=play_unsandboxed"), "<iframe")
+        with self.settings(NEXSTREAM_ALLOWED_SLUGS=set()):
+            self.assertNotContains(self.client.post(url, {"action": "play_unsandboxed"}), "<iframe")
+
     def test_csrf(self):
         client = Client(enforce_csrf_checks=True)
         self.assertEqual(client.post("/watch/film/", {"action": "play"}).status_code, 403)
