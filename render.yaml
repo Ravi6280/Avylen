@@ -22,4 +22,4 @@ services:
       - key: DISABLE_ML_RECOMMENDATIONS
         value: "True"
       - key: NEXSTREAM_ENABLED
-        value: "False"
+        value: "True"

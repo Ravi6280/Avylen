@@ -56,17 +56,24 @@
                 src="{{ embed_url }}"
                 title="NexStream player for {{ movie.title }}"
                 allow="autoplay; fullscreen; picture-in-picture"
+                sandbox="allow-scripts allow-same-origin allow-presentation"
                 allowfullscreen
                 referrerpolicy="strict-origin-when-cross-origin">
             </iframe>
         </div>
+    {% else %}
+        <form method="post">
+            {% csrf_token %}
+            <p>Playback uses NexStream, an external player that may show ads.</p>
+            <button class="btn-primary" name="action" value="play" type="submit">Play {% if selected_episode %}episode {{ selected_episode.episode_number }}{% else %}movie{% endif %}</button>
+        </form>
     {% endif %}
 
     {% if movie.content_type == "series" and seasons %}
         <section class="content-section">
             <h2>Choose an episode</h2>
             {% for season in seasons %}
-                <h3>{% if season.name %}{{ season.name }}{% else %}Season {{ season.season_number }}{% endif %}</h3>
+                <h3>{% if season.name %}{{ season.name }}{% elif season.season_number == 0 %}Specials{% else %}Season {{ season.season_number }}{% endif %}</h3>
                 <div class="episode-picker">
                     {% for episode in season.episodes.all %}
                         <a

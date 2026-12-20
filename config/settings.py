@@ -17,7 +17,10 @@ from dotenv import load_dotenv
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / '.env')
 NEXSTREAM_API_KEY = os.getenv("NEXSTREAM_API_KEY", "")
-NEXSTREAM_ENABLED = os.getenv("NEXSTREAM_ENABLED", "False").lower() == "true"
+NEXSTREAM_ENABLED = os.getenv("NEXSTREAM_ENABLED", "False").lower() in {"true", "1", "on", "yes"}
+NEXSTREAM_ALLOWED_SLUGS = frozenset(
+    slug.strip() for slug in os.getenv("NEXSTREAM_ALLOWED_SLUGS", "").split(",") if slug.strip()
+)
 
 
 # Quick-start development settings - unsuitable for production

@@ -49,7 +49,7 @@
                 {% if movie.tagline %}<p class="detail-tagline">{{ movie.tagline }}</p>{% endif %}
                 {% if movie.description %}<p class="detail-description">{{ movie.description }}</p>{% endif %}
                 <div class="detail-actions">
-                    {% if movie.content_type == "movie" %}
+                    {% if movie.content_type == "movie" and playback_available %}
                     <a class="btn-primary" href="{% url 'watch_title' movie.slug %}">Watch Now</a>
                     {% endif %}
                     {% if movie.trailer_youtube_id %}
@@ -106,10 +106,12 @@
                         <div class="episode-number">{{ episode.episode_number|stringformat:"02d" }}</div>
                         <div class="episode-info">
                             <h4>{{ episode.title }}</h4>
+                            {% if playback_available %}
                             <a class="btn-primary episode-play-button"
                                href="{% url 'watch_title' movie.slug %}?season={{ season.season_number }}&episode={{ episode.episode_number }}">
                                 Play Episode
                             </a>
+                            {% endif %}
                             {% if episode.runtime_minutes %}<span class="episode-runtime">{{ episode.runtime_minutes }} min</span>{% endif %}
                             {% if episode.release_date %}<span class="episode-date">{{ episode.release_date|date:"M d, Y" }}</span>{% endif %}
                             {% if episode.description %}<p>{{ episode.description }}</p>{% endif %}

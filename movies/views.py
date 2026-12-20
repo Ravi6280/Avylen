@@ -1,4 +1,3 @@
-import os
 from urllib.parse import urlencode
 
 from django.conf import settings
@@ -6,7 +5,8 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Prefetch, Q
 from django.shortcuts import get_object_or_404, redirect, render
-from django.views.decorators.http import require_POST
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_POST, require_http_methods
 
 from movies.artwork import attach_display_posters
 from movies.forms import RatingForm
@@ -161,6 +161,7 @@ def movie_detail(request, slug):
         "tmdb_credits": personal,
         "movie": movie,
         "similar_movies": similar_movies,
+        "playback_available": _playback_available(movie),
         "seasons": seasons,
         "current_rating": current_rating,
         "rating_form": rating_form,
@@ -219,14 +220,23 @@ def search_movies(request):
     })
 
 
+def _playback_available(title):
+    allowed = settings.NEXSTREAM_ALLOWED_SLUGS
+    return bool(
+        title.tmdb_id and settings.NEXSTREAM_ENABLED and settings.NEXSTREAM_API_KEY.strip()
+        and (not settings.IS_PRODUCTION or title.slug in allowed)
+    )
+
+
+@never_cache
+@require_http_methods(["GET", "POST"])
 def watch_title(request, slug):
     """Render the NexStream player for a published movie or episode."""
     title = get_object_or_404(Title, slug=slug, is_published=True)
 
-    enabled = os.getenv("NEXSTREAM_ENABLED", "False").lower() in (
-        "1", "true", "yes", "on"
-    )
-    api_key = os.getenv("NEXSTREAM_API_KEY", "").strip()
+    available = _playback_available(title)
+    start = available and request.method == "POST" and request.POST.get("action") == "play"
+    api_key = settings.NEXSTREAM_API_KEY.strip()
 
     error = None
     embed_url = None
@@ -237,7 +247,7 @@ def watch_title(request, slug):
     if title.content_type == Title.ContentType.MOVIE:
         if not title.tmdb_id:
             error = "A TMDB movie ID is not available for this title."
-        elif enabled and api_key:
+        elif start:
             query = urlencode({"apikey": api_key})
             embed_url = (
                 f"https://api.codespecters.com/embed/movie/"
@@ -254,9 +264,12 @@ def watch_title(request, slug):
         elif not title.tmdb_id:
             error = "A TMDB series ID is not available for this title."
         else:
+            populated = [s for s in seasons if s.episodes.all()]
+            default = next((s for s in populated if s.season_number > 0),
+                           populated[0] if populated else seasons[0])
             try:
                 season_number = int(request.GET.get(
-                    "season", seasons[0].season_number
+                    "season", default.season_number
                 ))
                 selected_season = next(
                     (s for s in seasons if s.season_number == season_number),
@@ -288,7 +301,7 @@ def watch_title(request, slug):
                     if selected_episode is None:
                         error = "The selected episode does not exist."
 
-        if not error and enabled and api_key:
+        if not error and start:
             query = urlencode({"apikey": api_key})
             embed_url = (
                 f"https://api.codespecters.com/embed/tv/"
@@ -296,10 +309,8 @@ def watch_title(request, slug):
                 f"{selected_episode.episode_number}?{query}"
             )
 
-    if not enabled:
-        error = "Playback is currently disabled. Please try again later."
-    elif not api_key:
-        error = "The playback provider is not configured."
+    if not available and not error:
+        error = "Playback is currently unavailable for this title."
 
     return render(request, "movies/watch.html", {
         "movie": title,
