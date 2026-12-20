@@ -1,0 +1,65 @@
+{% load static %}
+{% load ad_tags %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#08090c">
+    <title>Search | AVYLEN</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header class="navbar">
+    <a href="/" class="logo">AVYLEN<span>.</span></a>
+    <nav aria-label="Main navigation"><a href="/">Home</a><a href="/#movies">Movies</a><a href="/#series">Series</a></nav>
+    <div class="nav-right">
+        {% if user.is_authenticated %}
+            <a href="{% url 'my_watchlist' %}" class="profile">Watchlist</a><a href="{% url 'profile' %}" class="profile">Profile</a>
+        {% else %}<a href="{% url 'login' %}" class="profile">Login</a><a href="{% url 'register' %}" class="nav-join">Join AVYLEN</a>{% endif %}
+    </div>
+</header>
+<main id="main-content">
+<section class="content-section search-page">
+    <div class="search-intro"><span class="eyebrow"><span class="eyebrow-dot"></span> Find your next favourite</span><h1>What are you<br><em>in the mood for?</em></h1><p class="recommendation-subtitle">Search across the AVYLEN movie and series catalogue.</p></div>
+    <form action="{% url 'search_movies' %}" method="GET" class="search-form search-page-form" role="search">
+        <label class="sr-only" for="catalogue-query">Search movies and series</label>
+        <input id="catalogue-query" type="search" name="q" value="{{ query }}" placeholder="Try a title, a story, a genre...">
+        <label class="sr-only" for="catalogue-genre">Genre</label>
+        <select id="catalogue-genre" name="genre">
+            <option value="">All genres</option>
+            {% for genre in genres %}
+            <option value="{{ genre.slug }}" {% if genre == selected_genre %}selected{% endif %}>{{ genre.name|capfirst }}</option>
+            {% endfor %}
+        </select>
+        <label class="sr-only" for="catalogue-type">Content type</label>
+        <select id="catalogue-type" name="type">
+            <option value="">All content</option>
+            <option value="movie" {% if content_type == "movie" %}selected{% endif %}>Movies</option>
+            <option value="series" {% if content_type == "series" %}selected{% endif %}>Series</option>
+        </select>
+        <button type="submit">Search <span aria-hidden="true">⌕</span></button>
+    </form>
+    {% ad_slot "search_top_banner" %}
+    <div class="search-results-heading">
+        <div><span class="eyebrow">{{ results|length }} title{{ results|length|pluralize }}</span><h2>{% if selected_genre %}{{ selected_genre.name|capfirst }}{% if query %} · "{{ query }}"{% endif %}{% elif query %}Results for "{{ query }}"{% else %}Explore all titles{% endif %}</h2></div>
+        <span class="section-index">{% if content_type == "movie" %}MOVIES{% elif content_type == "series" %}SERIES{% else %}ALL CONTENT{% endif %}</span>
+    </div>
+    <div class="movie-grid">
+        {% for movie in results %}
+        <a href="{% url 'movie_detail' movie.slug %}" class="movie-card">
+            {% include "poster_card.html" with poster=movie detail=False only %}
+            <div class="movie-info"><h3>{{ movie.title }}</h3><span class="card-rating">{{ movie.get_content_type_display }} · ★ {{ movie.average_rating|default:"—" }}</span></div>
+        </a>
+        {% empty %}
+        <div class="empty-state"><span class="empty-state-mark">⌕</span><h3>No titles found</h3><p>Try a different title or broaden your content filter.</p><a href="{% url 'search_movies' %}" class="btn-secondary">Clear search</a></div>
+        {% endfor %}
+    </div>
+    {% ad_slot "search_results_footer" %}
+</section>
+</main>
+<footer class="site-footer"><div class="footer-brand"><a href="/" class="logo">AVYLEN<span>.</span></a><p>Discover something worth watching.</p></div><div class="footer-meta"><a href="/">Back to home ↑</a><span>© 2026 AVYLEN.</span></div></footer>
+{% include "poster_credits.html" %}
+</body>
+</html>

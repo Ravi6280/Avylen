@@ -1,0 +1,156 @@
+﻿{% extends "admin/base_site.html" %}
+
+{% block title %}Catalogue Discovery | AVYLEN{% endblock %}
+
+{% block content %}
+<div id="content-main">
+    <h1>AVYLEN Catalogue Discovery</h1>
+    <p>
+        Search Trakt and stage selected movies or series for review.
+        Staging does not modify the live catalogue.
+    </p>
+
+    <div class="module" style="padding:18px; margin-bottom:20px;">
+        <form method="get">
+            <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:end;">
+                <div>
+                    <label for="id_type"><strong>Content type</strong></label><br>
+                    <select name="type" id="id_type">
+                        <option value="movie" {% if media_type == "movie" %}selected{% endif %}>Movies</option>
+                        <option value="show" {% if media_type == "show" %}selected{% endif %}>Web series</option>
+                    </select>
+                </div>
+
+                <div style="flex:1; min-width:220px;">
+                    <label for="id_q"><strong>Search title</strong></label><br>
+                    <input
+                        type="text"
+                        id="id_q"
+                        name="q"
+                        value="{{ query }}"
+                        required
+                        maxlength="150"
+                        style="width:100%;"
+                    >
+                </div>
+
+                <button type="submit" class="button default">
+                    Search Trakt
+                </button>
+            </div>
+        </form>
+    </div>
+
+    {% if results %}
+        <h2>Search results</h2>
+
+        {% for item in results %}
+            <div class="module" style="padding:16px; margin-bottom:12px;">
+                <h3>
+                    {{ item.title }}
+                    {% if item.year %}({{ item.year }}){% endif %}
+                </h3>
+
+                <p>
+                    Trakt ID: {{ item.trakt_id|default:"Unavailable" }}<br>
+                    TMDB ID: {{ item.tmdb_id|default:"Not available" }}<br>
+                    IMDb ID: {{ item.imdb_id|default:"Not available" }}
+                </p>
+
+                {% if item.match %}
+                    <p style="color:#ba2121;">
+                        <strong>Existing identifier match:</strong>
+                        {{ item.match.title }} — {{ item.match_reason }}
+                        {% if item.match.is_published %}
+                            (Published)
+                        {% else %}
+                            (Unpublished)
+                        {% endif %}
+                    </p>
+                    <p>
+                        This title will still require duplicate review.
+                        Staging will not modify the existing record.
+                    </p>
+                {% else %}
+                    <p style="color:green;">
+                        <strong>No existing identifier match found.</strong>
+                    </p>
+                    <p>
+                        A title/year duplicate check will still be required
+                        after staging.
+                    </p>
+                {% endif %}
+
+                {% if item.already_staged %}
+                    <p style="color:#ba2121;">
+                        <strong>Already staged:</strong>
+                        Candidate #{{ item.already_staged.pk }}
+                        ({{ item.already_staged.import_status }})
+                    </p>
+                {% elif item.trakt_id %}
+                    <form method="post" action="{% url 'catalogue_discovery' %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="q" value="{{ query }}">
+                        <input type="hidden" name="type" value="{{ media_type }}">
+                        <input type="hidden" name="trakt_id" value="{{ item.trakt_id }}">
+
+                        <button
+                            class="button default"
+                            type="submit"
+                            name="action"
+                            value="stage"
+                            onclick="return confirm('Stage this title for review? It will not be added to the live catalogue.');"
+                        >
+                            Stage candidate
+                        </button>
+                    </form>
+                {% else %}
+                    <p>Cannot stage: Trakt ID is unavailable.</p>
+                {% endif %}
+            </div>
+        {% endfor %}
+
+    {% elif query %}
+        <p>No results found.</p>
+    {% endif %}
+
+    {% if staged_candidate %}
+        <div class="module" style="padding:18px; margin-top:20px;">
+            <h2>Candidate staged successfully</h2>
+
+            <p>
+                <strong>Candidate ID:</strong> #{{ staged_candidate.pk }}<br>
+                <strong>Title:</strong> {{ staged_candidate.title }}<br>
+                <strong>Type:</strong> {{ staged_candidate.content_type }}<br>
+                <strong>Trakt ID:</strong> {{ staged_candidate.trakt_id }}<br>
+                <strong>TMDB ID:</strong> {{ staged_candidate.tmdb_id|default:"Unavailable" }}<br>
+                <strong>IMDb ID:</strong> {{ staged_candidate.imdb_id|default:"Unavailable" }}<br>
+                <strong>Status:</strong> {{ staged_candidate.import_status }}
+            </p>
+
+            <p>
+                Only a CatalogueCandidate was created.
+                No live Title, season, or episode records were modified.
+            </p>
+
+            <p>
+                <a href="/admin/movies/cataloguecandidate/">
+                    Review staged candidates in Django Admin
+                </a>
+            </p>
+
+            {% if operation_output %}
+                <details>
+                    <summary>Staging command output</summary>
+                    <pre style="white-space:pre-wrap; overflow-wrap:anywhere;">{{ operation_output }}</pre>
+                </details>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    <p style="margin-top:24px;">
+        <a href="/admin/">Back to Django Admin</a>
+    </p>
+</div>
+{% endblock %}
+

@@ -1,0 +1,13 @@
+{% if poster.display_poster_url %}
+<img {% if detail %}class="detail-poster"{% else %}loading="lazy"{% endif %}
+     src="{{ poster.display_poster_url }}" alt="{{ poster.title }} poster"
+     referrerpolicy="no-referrer"
+     onerror="this.nextElementSibling.style.display='flex';this.remove()">
+{% endif %}
+<div class="{% if detail %}detail-poster-fallback{% else %}poster-fallback{% endif %}"
+     role="img" aria-label="{{ poster.title }} title cover"
+     style="{% if poster.display_poster_url %}display:none;{% endif %}padding:8%;text-align:center;overflow:hidden">
+  <small class="fallback-label">AVYLEN</small>
+  <strong style="font-size:1.15em;line-height:1.15;overflow-wrap:anywhere">{{ poster.title }}</strong>
+  <small>{{ poster.get_content_type_display }}{% if poster.release_date %} · {{ poster.release_date|date:"Y" }}{% endif %}</small>
+</div>

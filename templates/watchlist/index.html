@@ -1,0 +1,36 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#08090c">
+    <title>My Watchlist | AVYLEN</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header class="navbar">
+    <a href="/" class="logo">AVYLEN<span>.</span></a>
+    <nav aria-label="Main navigation"><a href="/">Home</a><a href="{% url 'profile' %}">My profile</a></nav>
+    <div class="nav-right"><a href="{% url 'search_movies' %}" class="profile">Discover titles</a></div>
+</header>
+<main id="main-content">
+<section class="content-section page-shell">
+    <div class="page-intro"><span class="eyebrow">Your personal collection</span><h1>My watchlist<span class="title-period">.</span></h1><p class="recommendation-subtitle">Everything you've saved for a future movie night.</p></div>
+    <div class="movie-grid watchlist-grid">
+        {% for item in items %}
+        <a href="{% url 'movie_detail' item.title.slug %}" class="movie-card">
+            {% include "poster_card.html" with poster=item.title detail=False only %}
+            <div class="movie-info"><h3>{{ item.title.title }}</h3><span class="card-rating">{{ item.title.get_content_type_display }}</span></div>
+        </a>
+        {% empty %}
+        <div class="empty-state"><span class="empty-state-mark">＋</span><h3>Your watchlist is waiting</h3><p>Save movies and series you want to come back to. They'll be collected here.</p><a href="{% url 'search_movies' %}" class="btn-primary">Discover titles <span aria-hidden="true">↗</span></a></div>
+        {% endfor %}
+    </div>
+</section>
+</main>
+<footer class="site-footer"><div class="footer-brand"><a href="/" class="logo">AVYLEN<span>.</span></a><p>Discover something worth watching.</p></div><div class="footer-meta"><a href="/">Back to discovery ↑</a><span>© 2026 AVYLEN.</span></div></footer>
+{% include "poster_credits.html" %}
+</body>
+</html>

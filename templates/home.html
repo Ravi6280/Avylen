@@ -1,0 +1,182 @@
+{% load static %}
+{% load ad_tags %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#08090c">
+    <title>AVYLEN — Discover Something Worth Watching</title>
+    <meta name="description" content="Discover movies and series selected around your taste with AVYLEN.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header class="navbar">
+    <a href="/" class="logo" aria-label="AVYLEN home">AVYLEN<span>.</span></a>
+    <nav aria-label="Main navigation">
+        <a href="/" class="active">Home</a>
+        <a href="#movies">Movies</a>
+        <a href="#series">Series</a>
+        <a href="#genres">Genres</a>
+    </nav>
+    <div class="nav-right">
+        <form class="nav-search" action="{% url 'search_movies' %}" method="GET" role="search">
+            <label class="sr-only" for="home-search">Search movies and series</label>
+            <input id="home-search" type="search" name="q" placeholder="Search titles..." required>
+            <button type="submit" aria-label="Search">⌕</button>
+        </form>
+        {% if user.is_authenticated %}
+            <a href="{% url 'my_watchlist' %}" class="profile nav-watchlist">Watchlist</a>
+            <a href="{% url 'profile' %}" class="profile">Profile</a>
+            <form method="POST" action="{% url 'logout' %}" class="nav-logout-form">
+                {% csrf_token %}
+                <button type="submit" class="profile nav-logout-button">Logout</button>
+            </form>
+        {% else %}
+            <a href="{% url 'login' %}" class="profile">Login</a>
+            <a href="{% url 'register' %}" class="nav-join">Join AVYLEN</a>
+        {% endif %}
+    </div>
+</header>
+
+<main id="main-content">
+    {% if messages %}
+    <div class="site-messages" role="status">
+        {% for message in messages %}<p class="site-message {{ message.tags }}">{{ message }}</p>{% endfor %}
+    </div>
+    {% endif %}
+
+    {% if featured %}
+    <section class="hero" aria-labelledby="featured-title"
+        style="background-image: linear-gradient(90deg, rgba(8,9,12,.97) 0%, rgba(8,9,12,.78) 46%, rgba(8,9,12,.15) 100%), linear-gradient(0deg, #08090c 0%, transparent 40%), {% if featured.approved_backdrop_url %}url('{{ featured.approved_backdrop_url }}'){% else %}none{% endif %};">
+        <div class="hero-content">
+            <span class="eyebrow"><span class="eyebrow-dot"></span> Featured discovery</span>
+            <p class="hero-kicker">YOUR NEXT GREAT WATCH STARTS HERE</p>
+            <h1 id="featured-title">{{ featured.title }}</h1>
+            <div class="meta hero-meta">
+                {% if featured.release_date %}<span>{{ featured.release_date|date:"Y" }}</span>{% endif %}
+                <span>{{ featured.get_content_type_display }}</span>
+                <span class="rating-mark">★ {{ featured.average_rating|default:"—" }}</span>
+            </div>
+            {% if featured.description %}<p class="hero-description">{{ featured.description|truncatewords:35 }}</p>{% endif %}
+            <div class="hero-actions">
+                <a href="{% url 'movie_detail' featured.slug %}" class="btn-primary">Explore title <span aria-hidden="true">↗</span></a>
+                {% if featured.trailer_youtube_id %}
+                <a href="https://www.youtube.com/watch?v={{ featured.trailer_youtube_id }}" target="_blank" rel="noopener noreferrer" class="btn-secondary">Watch trailer</a>
+                {% endif %}
+            </div>
+            <p class="hero-footnote">A little inspiration for your next movie night.</p>
+        </div>
+        <div class="hero-index" aria-hidden="true"><span>01</span><i></i> FEATURED</div>
+    </section>
+    {% else %}
+    <section class="hero hero-empty">
+        <div class="hero-content">
+            <span class="eyebrow"><span class="eyebrow-dot"></span> Welcome to AVYLEN</span>
+            <h1>Find your next<br><em>favourite story.</em></h1>
+            <p class="hero-description">Explore movies and series, build your watchlist, and discover what to watch next.</p>
+            <div class="hero-actions"><a href="#movies" class="btn-primary">Explore the catalogue <span aria-hidden="true">↓</span></a></div>
+        </div>
+    </section>
+    {% endif %}
+
+    {% ad_slot "home_top_banner" %}
+
+    {% if user.is_authenticated %}
+    <section class="content-section discovery-section" id="for-you">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">{% if recommendation_is_personalized %}Powered by your ratings{% else %}A good place to start{% endif %}</span>
+                <h2>{% if recommendation_is_personalized %}Picked for your taste{% else %}Popular picks for you{% endif %}</h2>
+                <p class="recommendation-subtitle">{% if recommendation_is_personalized %}Recommendations learn from the movies you rate on AVYLEN.{% else %}Rate movies to help AVYLEN learn what you enjoy.{% endif %}</p>
+            </div>
+            <span class="section-index">01 / PERSONAL</span>
+        </div>
+        <div class="movie-grid">
+            {% for movie in personalized_movies %}
+            <a href="{% url 'movie_detail' movie.slug %}" class="movie-card">
+                {% include "poster_card.html" with poster=movie detail=False only %}
+                <div class="movie-info"><h3>{{ movie.title }}</h3><span class="card-rating">★ {{ movie.average_rating|default:"—" }}</span></div>
+            </a>
+            {% empty %}
+            <p class="empty">Your recommendations will appear here as the catalogue grows.</p>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <section class="content-section" id="movies">
+        <div class="section-heading">
+            <div><span class="eyebrow">The big screen</span><h2>Trending movies</h2><p class="recommendation-subtitle">Stories worth making time for.</p></div>
+            <span class="section-index">02 / FILM</span>
+        </div>
+        <div class="movie-grid">
+            {% for movie in trending_movies %}
+            <a href="{% url 'movie_detail' movie.slug %}" class="movie-card">
+                {% include "poster_card.html" with poster=movie detail=False only %}
+                <div class="movie-info"><h3>{{ movie.title }}</h3><span class="card-rating">{% if movie.release_date %}{{ movie.release_date|date:"Y" }} · {% endif %}★ {{ movie.average_rating|default:"—" }}</span></div>
+            </a>
+            {% empty %}<p class="empty">Movies will appear here once added through admin.</p>{% endfor %}
+        </div>
+    </section>
+
+    {% if user.is_authenticated and recommended_series %}
+    <section class="content-section" id="series-for-you">
+        <div class="section-heading">
+            <div>
+                <span class="eyebrow">{% if series_recommendation_is_personalized %}Based on your series activity{% else %}Discover your next series{% endif %}</span>
+                <h2>Series picked for you</h2>
+                <p class="recommendation-subtitle">Recommendations improve as you rate and save series.</p>
+            </div>
+            <span class="section-index">03 / FOR YOU</span>
+        </div>
+        <div class="movie-grid">
+            {% for series in recommended_series %}
+            <a href="{% url 'movie_detail' series.slug %}" class="movie-card">
+                {% include "poster_card.html" with poster=series detail=False only %}
+                <div class="movie-info"><h3>{{ series.title }}</h3><span class="card-rating">★ {{ series.average_rating|default:"—" }}</span></div>
+            </a>
+            {% empty %}<p class="empty">Series recommendations will appear here.</p>{% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <section class="content-section" id="series">
+        <div class="section-heading">
+            <div><span class="eyebrow">One more episode</span><h2>Popular series</h2><p class="recommendation-subtitle">Find a world you won't want to leave.</p></div>
+            <span class="section-index">04 / SERIES</span>
+        </div>
+        <div class="movie-grid">
+            {% for series in popular_series %}
+            <a href="{% url 'movie_detail' series.slug %}" class="movie-card">
+                {% include "poster_card.html" with poster=series detail=False only %}
+                <div class="movie-info"><h3>{{ series.title }}</h3><span class="card-rating">★ {{ series.average_rating|default:"—" }}</span></div>
+            </a>
+            {% empty %}<p class="empty">Series will appear here once added through admin.</p>{% endfor %}
+        </div>
+    </section>
+
+    {% ad_slot "home_discovery_banner" %}
+
+    <section class="content-section genres-section" id="genres">
+        <div class="section-heading">
+            <div><span class="eyebrow">Explore your taste</span><h2>Browse by mood</h2><p class="recommendation-subtitle">A genre is a good place to begin.</p></div>
+            <span class="section-index">05 / GENRES</span>
+        </div>
+        <div class="genre-grid">
+            {% for genre in genres %}<a class="genre-card" href="{% url 'search_movies' %}?genre={{ genre.slug|urlencode }}"><span class="genre-card-mark" aria-hidden="true">✳</span><span>{{ genre.name|capfirst }}</span></a>
+            {% empty %}<p class="empty">Genres will appear here.</p>{% endfor %}
+        </div>
+    </section>
+</main>
+
+<footer class="site-footer">
+    <div class="footer-brand"><a href="/" class="logo">AVYLEN<span>.</span></a><p>Discover something worth watching.</p></div>
+    <div class="footer-meta"><span>Independent discovery for curious viewers.</span><span>© 2026 AVYLEN. All rights reserved.</span></div>
+</footer>
+{% include "poster_credits.html" %}
+</body>
+</html>

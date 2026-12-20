@@ -1,0 +1,41 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#08090c">
+    <title>Create account | AVYLEN</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="auth-page">
+<a class="skip-link" href="#auth-main">Skip to content</a>
+<main id="auth-main" class="auth-layout">
+    <div class="auth-aside">
+        <a href="/" class="logo">AVYLEN<span>.</span></a>
+        <div><span class="eyebrow">Make it personal</span><p class="auth-quote">A better way<br>to find your <em>next favourite.</em></p></div>
+        <span class="auth-aside-foot">YOUR TASTE. YOUR WATCHLIST. YOUR AVYLEN.</span>
+    </div>
+    <section class="auth-container auth-register">
+        <a href="/" class="auth-back">← Back to AVYLEN</a>
+        <span class="eyebrow">Join the discovery</span>
+        <h1>Create your account.</h1>
+        <p class="auth-lead">Save titles, rate what you watch, and get recommendations shaped around you.</p>
+        <form method="POST" class="auth-form">
+            {% csrf_token %}
+            {% for field in form %}
+            <div class="form-field">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<div class="field-help">{{ field.help_text|safe }}</div>{% endif %}
+                {% for error in field.errors %}<small class="form-error">{{ error }}</small>{% endfor %}
+            </div>
+            {% endfor %}
+            {% if form.non_field_errors %}<div class="form-error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+            <button type="submit">Create my account <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="auth-switch">Already registered? <a href="{% url 'login' %}">Log in</a></p>
+    </section>
+</main>
+</body>
+</html>

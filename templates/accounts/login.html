@@ -1,0 +1,38 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#08090c">
+    <title>Login | AVYLEN</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="auth-page">
+<a class="skip-link" href="#auth-main">Skip to content</a>
+<main id="auth-main" class="auth-layout">
+    <div class="auth-aside">
+        <a href="/" class="logo">AVYLEN<span>.</span></a>
+        <div><span class="eyebrow">A world of stories</span><p class="auth-quote">Every great watch<br>starts with a <em>discovery.</em></p></div>
+        <span class="auth-aside-foot">DISCOVER SOMETHING WORTH WATCHING</span>
+    </div>
+    <section class="auth-container">
+        <a href="/" class="auth-back">← Back to AVYLEN</a>
+        <span class="eyebrow">Welcome back</span>
+        <h1>Good to see you.</h1>
+        <p class="auth-lead">Log in to pick up where your next discovery begins.</p>
+        {% if messages %}<div class="auth-messages">{% for message in messages %}<p class="site-message {{ message.tags }}">{{ message }}</p>{% endfor %}</div>{% endif %}
+        <form method="POST" class="auth-form">
+            {% csrf_token %}
+            {% if form.errors %}<p class="form-error" role="alert">We couldn't log you in with those details. Please check and try again.</p>{% endif %}
+            <div class="form-field"><label for="{{ form.username.id_for_label }}">Username</label>{{ form.username }}</div>
+            <div class="form-field"><label for="{{ form.password.id_for_label }}">Password</label>{{ form.password }}</div>
+            <input type="hidden" name="next" value="{{ next }}">
+            <button type="submit">Login to AVYLEN <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="auth-switch">New to AVYLEN? <a href="{% url 'register' %}">Create an account</a></p>
+        <p class="auth-legal">Your watchlist and recommendations are waiting.</p>
+    </section>
+</main>
+</body>
+</html>

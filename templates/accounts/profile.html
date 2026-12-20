@@ -1,0 +1,31 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#08090c">
+    <title>My profile | AVYLEN</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header class="navbar">
+    <a href="/" class="logo">AVYLEN<span>.</span></a>
+    <nav aria-label="Main navigation"><a href="/">Home</a><a href="{% url 'my_watchlist' %}">My watchlist</a><a href="{% url 'search_movies' %}">Discover</a></nav>
+    <div class="nav-right"><form method="POST" action="{% url 'logout' %}" class="nav-logout-form">{% csrf_token %}<button type="submit" class="profile nav-logout-button">Logout</button></form></div>
+</header>
+<main id="main-content">
+<section class="content-section profile-page">
+    <div class="page-intro"><span class="eyebrow">Your AVYLEN account</span><h1>Welcome back,<br><em>{{ request.user.username }}</em><span class="title-period">.</span></h1><p class="recommendation-subtitle">Your personal space for everything you want to watch.</p></div>
+    <div class="profile-card profile-dashboard">
+        <div class="profile-avatar" aria-hidden="true">{{ request.user.username|first|upper }}</div>
+        <div class="profile-details"><span class="eyebrow">Account details</span><h2>{{ request.user.username }}</h2><p>{{ request.user.email|default:"No email address added" }}</p></div>
+        <div class="profile-actions"><a class="btn-primary" href="{% url 'my_watchlist' %}">Open my watchlist <span aria-hidden="true">→</span></a><a class="btn-secondary" href="{% url 'search_movies' %}">Discover titles</a></div>
+    </div>
+    {% if messages %}<div class="site-messages">{% for message in messages %}<p class="site-message {{ message.tags }}">{{ message }}</p>{% endfor %}</div>{% endif %}
+</section>
+</main>
+<footer class="site-footer"><div class="footer-brand"><a href="/" class="logo">AVYLEN<span>.</span></a><p>Discover something worth watching.</p></div><div class="footer-meta"><a href="/">Back to discovery ↑</a><span>© 2026 AVYLEN.</span></div></footer>
+</body>
+</html>

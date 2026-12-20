@@ -1,0 +1,311 @@
+import os
+from urllib.parse import urlencode
+
+from django.conf import settings
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
+from django.db.models import Prefetch, Q
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
+
+from movies.artwork import attach_display_posters
+from movies.forms import RatingForm
+from movies.models import Episode, Genre, Title, UserRating
+from recommendations.ml_engine import (
+    get_personalized_recommendations,
+    get_similar_titles,
+)
+from recommendations.series_engine import (
+    get_series_recommendations,
+    get_similar_series,
+)
+
+
+def published_genres():
+    return Genre.objects.filter(titles__is_published=True).distinct().order_by("name")
+
+
+def home(request):
+    featured = Title.objects.filter(
+        is_published=True, is_featured=True
+    ).first()
+
+    trending_movies = Title.objects.filter(
+        is_published=True, content_type=Title.ContentType.MOVIE
+    ).order_by("-average_rating")[:12]
+
+    popular_series = Title.objects.filter(
+        is_published=True, content_type=Title.ContentType.SERIES
+    ).order_by("-average_rating")[:12]
+
+    # Do not generate a recommendation section from a tiny catalogue.
+    series_count = Title.objects.filter(
+        is_published=True,
+        content_type=Title.ContentType.SERIES,
+    ).count()
+
+    genres = published_genres()
+    personalized_movies = []
+    recommendation_is_personalized = False
+
+    recommended_series = []
+    series_recommendation_is_personalized = False
+
+    if request.user.is_authenticated:
+        try:
+            personalized_movies = get_personalized_recommendations(
+                request.user, limit=12
+            )
+            recommendation_is_personalized = bool(personalized_movies)
+        except Exception as exc:
+            # Keep the homepage available if artifacts are not installed yet.
+            messages.warning(
+                request,
+                "Personalized recommendations are temporarily unavailable. "
+                "Showing popular movies instead.",
+            )
+            print(f"AVYLEN recommendation engine: {exc}")
+
+        if not personalized_movies:
+            personalized_movies = list(trending_movies)
+
+        if series_count >= 2:
+            try:
+                recommended_series = get_series_recommendations(
+                    request.user, limit=12
+                )
+                series_recommendation_is_personalized = bool(
+                    UserRating.objects.filter(
+                        user=request.user,
+                        title__content_type=Title.ContentType.SERIES,
+                    ).exists()
+                    or request.user.watchlistitem_set.filter(
+                        title__content_type=Title.ContentType.SERIES
+                    ).exists()
+                )
+            except Exception as exc:
+                messages.warning(
+                    request,
+                    "Series recommendations are temporarily unavailable.",
+                )
+                print(f"AVYLEN series recommendation engine: {exc}")
+                recommended_series = []
+
+    # Attach eligible artwork in one query for all homepage titles.
+    homepage_titles = []
+    if featured:
+        homepage_titles.append(featured)
+    homepage_titles.extend(trending_movies)
+    homepage_titles.extend(popular_series)
+    homepage_titles.extend(personalized_movies)
+    homepage_titles.extend(recommended_series)
+    personal = attach_display_posters(request, homepage_titles)
+
+    return render(request, "home.html", {
+        "tmdb_credits": personal,
+        "featured": featured,
+        "trending_movies": trending_movies,
+        "popular_series": popular_series,
+        "series_count": series_count,
+        "genres": genres,
+        "personalized_movies": personalized_movies,
+        "recommendation_is_personalized": recommendation_is_personalized,
+        "recommended_series": recommended_series,
+        "series_recommendation_is_personalized": series_recommendation_is_personalized,
+    })
+
+
+def movie_detail(request, slug):
+    movie = get_object_or_404(Title, slug=slug, is_published=True)
+
+    try:
+        if movie.content_type == Title.ContentType.SERIES:
+            similar_movies = get_similar_series(movie, limit=6)
+        else:
+            similar_movies = get_similar_titles(movie, limit=6)
+    except Exception as exc:
+        print(f"AVYLEN similar-title engine: {exc}")
+        similar_movies = []
+
+    if not similar_movies:
+        similar_movies = list(
+            Title.objects.filter(
+                is_published=True,
+                content_type=movie.content_type,
+                genres__in=movie.genres.all(),
+            ).exclude(pk=movie.pk).distinct()[:6]
+        )
+
+    seasons = []
+    if movie.content_type == Title.ContentType.SERIES:
+        seasons = movie.seasons.prefetch_related(
+            Prefetch(
+                "episodes",
+                queryset=Episode.objects.order_by("episode_number"),
+            )
+        ).order_by("season_number")
+
+    current_rating = None
+    rating_form = RatingForm()
+    if request.user.is_authenticated:
+        existing_rating = UserRating.objects.filter(
+            user=request.user, title=movie
+        ).first()
+        if existing_rating:
+            current_rating = existing_rating.rating
+            rating_form = RatingForm(initial={"rating": str(existing_rating.rating)})
+
+    personal = attach_display_posters(request, [movie, *similar_movies])
+
+    return render(request, "movies/detail.html", {
+        "tmdb_credits": personal,
+        "movie": movie,
+        "similar_movies": similar_movies,
+        "seasons": seasons,
+        "current_rating": current_rating,
+        "rating_form": rating_form,
+    })
+
+
+@login_required
+@require_POST
+def rate_title(request, slug):
+    movie = get_object_or_404(
+        Title,
+        slug=slug,
+        is_published=True,
+    )
+    form = RatingForm(request.POST)
+    if not form.is_valid():
+        messages.error(request, "Please choose a valid rating from 0.5 to 5.0.")
+        return redirect("movie_detail", slug=movie.slug)
+
+    UserRating.objects.update_or_create(
+        user=request.user,
+        title=movie,
+        defaults={"rating": form.cleaned_data["rating"]},
+    )
+    messages.success(request, f"Your rating for {movie.title} has been saved.")
+    return redirect("movie_detail", slug=movie.slug)
+
+
+def search_movies(request):
+    query = request.GET.get("q", "").strip()
+    content_type = request.GET.get("type", "")
+    genre_slug = request.GET.get("genre", "").strip()
+    genres = list(published_genres())
+    selected_genre = next((g for g in genres if g.slug == genre_slug), None)
+
+    results = Title.objects.filter(is_published=True)
+    if genre_slug:
+        results = results.filter(genres__slug=genre_slug)
+    if query:
+        results = results.filter(
+            Q(title__icontains=query) | Q(description__icontains=query)
+            | Q(genres__name__icontains=query)
+        ).distinct()
+    if content_type in ["movie", "series"]:
+        results = results.filter(content_type=content_type)
+
+    results = list(results.order_by("-average_rating"))
+    personal = attach_display_posters(request, results)
+    return render(request, "movies/search.html", {
+        "tmdb_credits": personal,
+        "results": results,
+        "genres": genres,
+        "selected_genre": selected_genre,
+        "query": query,
+        "content_type": content_type,
+    })
+
+
+def watch_title(request, slug):
+    """Render the NexStream player for a published movie or episode."""
+    title = get_object_or_404(Title, slug=slug, is_published=True)
+
+    enabled = os.getenv("NEXSTREAM_ENABLED", "False").lower() in (
+        "1", "true", "yes", "on"
+    )
+    api_key = os.getenv("NEXSTREAM_API_KEY", "").strip()
+
+    error = None
+    embed_url = None
+    seasons = []
+    selected_season = None
+    selected_episode = None
+
+    if title.content_type == Title.ContentType.MOVIE:
+        if not title.tmdb_id:
+            error = "A TMDB movie ID is not available for this title."
+        elif enabled and api_key:
+            query = urlencode({"apikey": api_key})
+            embed_url = (
+                f"https://api.codespecters.com/embed/movie/"
+                f"{title.tmdb_id}?{query}"
+            )
+
+    else:
+        seasons = list(
+            title.seasons.prefetch_related("episodes").order_by("season_number")
+        )
+
+        if not seasons:
+            error = "Season and episode information is not available yet."
+        elif not title.tmdb_id:
+            error = "A TMDB series ID is not available for this title."
+        else:
+            try:
+                season_number = int(request.GET.get(
+                    "season", seasons[0].season_number
+                ))
+                selected_season = next(
+                    (s for s in seasons if s.season_number == season_number),
+                    None,
+                )
+            except (TypeError, ValueError):
+                selected_season = None
+
+            if selected_season is None:
+                error = "The selected season does not exist."
+            else:
+                episodes = list(selected_season.episodes.all())
+
+                if not episodes:
+                    error = "No episodes are available in this season."
+                else:
+                    try:
+                        episode_number = int(request.GET.get(
+                            "episode", episodes[0].episode_number
+                        ))
+                        selected_episode = next(
+                            (e for e in episodes
+                             if e.episode_number == episode_number),
+                            None,
+                        )
+                    except (TypeError, ValueError):
+                        selected_episode = None
+
+                    if selected_episode is None:
+                        error = "The selected episode does not exist."
+
+        if not error and enabled and api_key:
+            query = urlencode({"apikey": api_key})
+            embed_url = (
+                f"https://api.codespecters.com/embed/tv/"
+                f"{title.tmdb_id}/{selected_season.season_number}/"
+                f"{selected_episode.episode_number}?{query}"
+            )
+
+    if not enabled:
+        error = "Playback is currently disabled. Please try again later."
+    elif not api_key:
+        error = "The playback provider is not configured."
+
+    return render(request, "movies/watch.html", {
+        "movie": title,
+        "seasons": seasons,
+        "selected_season": selected_season,
+        "selected_episode": selected_episode,
+        "embed_url": embed_url,
+        "playback_error": error,
+    })

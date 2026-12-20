@@ -1,0 +1,144 @@
+{% load static %}
+{% load ad_tags %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#08090c">
+    <title>{{ movie.title }} | AVYLEN</title>
+    <meta name="description" content="{{ movie.description|truncatewords:24 }}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header class="navbar">
+    <a href="/" class="logo">AVYLEN<span>.</span></a>
+    <nav aria-label="Main navigation"><a href="/">Home</a><a href="/#movies">Movies</a><a href="/#series">Series</a></nav>
+    <div class="nav-right">
+        <form class="nav-search" action="{% url 'search_movies' %}" method="GET" role="search">
+            <label class="sr-only" for="detail-search">Search titles</label>
+            <input id="detail-search" type="search" name="q" placeholder="Search titles..." required>
+            <button type="submit" aria-label="Search">⌕</button>
+        </form>
+        {% if user.is_authenticated %}
+            <a href="{% url 'my_watchlist' %}" class="profile">Watchlist</a>
+            <a href="{% url 'profile' %}" class="profile">Profile</a>
+            <form method="POST" action="{% url 'logout' %}" class="nav-logout-form">{% csrf_token %}<button type="submit" class="profile nav-logout-button">Logout</button></form>
+        {% else %}
+            <a href="{% url 'login' %}" class="profile">Login</a>
+            <a href="{% url 'register' %}" class="nav-join">Join AVYLEN</a>
+        {% endif %}
+    </div>
+</header>
+
+<main id="main-content">
+    {% if messages %}<div class="site-messages" role="status">{% for message in messages %}<p class="site-message {{ message.tags }}">{{ message }}</p>{% endfor %}</div>{% endif %}
+    <section class="detail-hero" style="background-image: linear-gradient(90deg,rgba(8,9,12,.96) 0%,rgba(8,9,12,.78) 58%,rgba(8,9,12,.42) 100%), linear-gradient(0deg,#08090c 0%,transparent 45%){% if movie.approved_backdrop_url %},url('{{ movie.approved_backdrop_url }}'){% endif %};">
+        <div class="detail-content">
+            {% include "poster_card.html" with poster=movie detail=True only %}
+            <div class="detail-copy">
+                <span class="eyebrow"><span class="eyebrow-dot"></span> AVYLEN discovery</span>
+                <h1>{{ movie.title }}</h1>
+                <div class="meta detail-meta">
+                    {% if movie.release_date %}<span>{{ movie.release_date|date:"Y" }}</span>{% endif %}
+                    <span>{{ movie.get_content_type_display }}</span>
+                    <span class="rating-mark">★ {{ movie.average_rating|default:"—" }}</span>
+                    {% if movie.content_type == "movie" and movie.runtime_minutes %}<span>{{ movie.runtime_minutes }} min</span>{% endif %}
+                </div>
+                {% if movie.tagline %}<p class="detail-tagline">{{ movie.tagline }}</p>{% endif %}
+                {% if movie.description %}<p class="detail-description">{{ movie.description }}</p>{% endif %}
+                <div class="detail-actions">
+                    {% if movie.content_type == "movie" %}
+                    <a class="btn-primary" href="{% url 'watch_title' movie.slug %}">Watch Now</a>
+                    {% endif %}
+                    {% if movie.trailer_youtube_id %}
+                    <a class="btn-primary" href="https://www.youtube.com/watch?v={{ movie.trailer_youtube_id }}" target="_blank" rel="noopener noreferrer">Watch trailer <span aria-hidden="true">↗</span></a>
+                    {% endif %}
+                    {% if user.is_authenticated %}
+                    <form method="POST" action="{% url 'toggle_watchlist' movie.id %}">{% csrf_token %}<button type="submit" class="btn-secondary">＋ Add / remove watchlist</button></form>
+                    {% else %}
+                    <a href="{% url 'login' %}?next={{ request.path|urlencode }}" class="btn-secondary">＋ Log in to save</a>
+                    {% endif %}
+                </div>
+                <div class="user-rating-panel">
+                    <h3>What did you think?</h3>
+                    {% if user.is_authenticated %}
+                        {% if current_rating %}<p class="your-rating">Your rating: <strong>{{ current_rating }}/5</strong></p>
+                        {% else %}<p class="your-rating">Your rating helps shape your recommendations.</p>{% endif %}
+                        <form class="rating-form" method="POST" action="{% url 'rate_title' movie.slug %}">
+                            {% csrf_token %}
+                            <label for="{{ rating_form.rating.id_for_label }}">Your rating</label>
+                            {{ rating_form.rating }}
+                            <button type="submit" class="btn-primary">Save rating</button>
+                        </form>
+                    {% else %}
+                        <p class="your-rating"><a href="{% url 'login' %}?next={{ request.path|urlencode }}">Log in</a> to rate this title and personalize your discoveries.</p>
+                    {% endif %}
+                </div>
+                {% if movie.genres.all %}
+                <div class="genre-list">{% for genre in movie.genres.all %}<span>{{ genre.name }}</span>{% endfor %}</div>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    {% ad_slot "detail_overview_banner" %}
+
+    {% if movie.content_type == "series" %}
+    <section class="content-section series-section">
+        <div class="section-heading"><div><span class="eyebrow">The complete story</span><h2>Seasons & episodes</h2></div></div>
+        {% if seasons %}
+            <div class="season-navigation">
+                {% for season in seasons %}
+                <a href="#season-{{ season.id }}" class="season-link">
+                    {% if season.name %}{{ season.name }}{% elif season.season_number == 0 %}Specials{% else %}Season {{ season.season_number }}{% endif %}
+                    <small>({{ season.episodes.all|length }} episodes)</small>
+                </a>
+                {% endfor %}
+            </div>
+            {% for season in seasons %}
+            <div class="season-block" id="season-{{ season.id }}">
+                <h3>{% if season.name %}{{ season.name }}{% elif season.season_number == 0 %}Specials{% else %}Season {{ season.season_number }}{% endif %}</h3>
+                <div class="episode-list">
+                    {% for episode in season.episodes.all %}
+                    <article class="episode-card">
+                        <div class="episode-number">{{ episode.episode_number|stringformat:"02d" }}</div>
+                        <div class="episode-info">
+                            <h4>{{ episode.title }}</h4>
+                            <a class="btn-primary episode-play-button"
+                               href="{% url 'watch_title' movie.slug %}?season={{ season.season_number }}&episode={{ episode.episode_number }}">
+                                Play Episode
+                            </a>
+                            {% if episode.runtime_minutes %}<span class="episode-runtime">{{ episode.runtime_minutes }} min</span>{% endif %}
+                            {% if episode.release_date %}<span class="episode-date">{{ episode.release_date|date:"M d, Y" }}</span>{% endif %}
+                            {% if episode.description %}<p>{{ episode.description }}</p>{% endif %}
+                        </div>
+                    </article>
+                    {% empty %}<p class="empty">Episode information coming soon.</p>{% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}<p class="empty">Season information coming soon.</p>{% endif %}
+    </section>
+    {% endif %}
+
+    {% ad_slot "detail_recommendations_banner" %}
+    <section class="content-section related-section">
+        <div class="section-heading">
+            <div><span class="eyebrow">{% if movie.content_type == "series" %}Based on series content{% else %}Based on movie content{% endif %}</span><h2>More like this</h2><p class="recommendation-subtitle">Keep exploring stories with a similar feel.</p></div>
+        </div>
+        <div class="movie-grid">
+            {% for item in similar_movies %}
+            <a href="{% url 'movie_detail' item.slug %}" class="movie-card">
+                {% include "poster_card.html" with poster=item detail=False only %}
+                <div class="movie-info"><h3>{{ item.title }}</h3><span class="card-rating">★ {{ item.average_rating|default:"—" }}</span></div>
+            </a>
+            {% empty %}<p class="empty">More recommendations coming soon.</p>{% endfor %}
+        </div>
+    </section>
+</main>
+<footer class="site-footer"><div class="footer-brand"><a href="/" class="logo">AVYLEN<span>.</span></a><p>Discover something worth watching.</p></div><div class="footer-meta"><a href="/">Back to discovery ↑</a><span>© 2026 AVYLEN.</span></div></footer>
+{% include "poster_credits.html" %}
+</body>
+</html>

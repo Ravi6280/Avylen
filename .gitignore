@@ -1,0 +1,60 @@
+﻿.env
+.env.*
+!.env.example
+
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+
+db.sqlite3
+db.sqlite3-journal
+
+staticfiles/
+media/
+.DS_Store
+Thumbs.db
+
+# AVYLEN deployment protection
+backups/
+media/
+ml_models/
+
+# Local databases and exports
+*.sqlite3
+*.sqlite3-journal
+avylen_data.json
+db_backup*.sqlite3
+db_before*.sqlite3
+
+# Python environments and caches
+.venv/
+__pycache__/
+*.py[cod]
+
+# Local secrets
+.env
+.env.*
+!.env.example
+
+# Deployment-generated files
+staticfiles/
+
+# Database dumps, editor backups, keys, and local-only poster index
+*.dump
+*.bak
+*.sql
+*.pem
+*.key
+personal_posters.json
+# Editor and refactor backup copies
+*.backup
+*.backup_*
+*.import-fix-backup
+
+# Local audit and one-off maintenance files
+avylen_test_audit.txt
+audit_pass*.py
+verify_*.py
+cleanup_genres.py

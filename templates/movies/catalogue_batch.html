@@ -1,0 +1,106 @@
+﻿{% extends "admin/base_site.html" %}
+
+{% block title %}AVYLEN Batch Movie Import{% endblock %}
+
+{% block content %}
+<div id="content-main">
+    <h1>AVYLEN Batch Movie Import</h1>
+    <p>Search Trakt and select up to 10 new movies for one batch import.</p>
+
+    <div class="module" style="padding:18px; margin-bottom:20px;">
+        <form method="get">
+            <label for="id_q"><strong>Search movie</strong></label>
+            <div style="display:flex; gap:12px; margin-top:8px;">
+                <input id="id_q" name="q" value="{{ query }}"
+                       maxlength="150" required style="flex:1;">
+                <button class="button default" type="submit">Search Trakt</button>
+            </div>
+        </form>
+    </div>
+
+    {% if results %}
+        <h2>Search results</h2>
+
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="q" value="{{ query }}">
+
+            {% for item in results %}
+                <div class="module" style="padding:16px; margin-bottom:12px;">
+                    <h3>
+                        {{ item.title }}
+                        {% if item.year %}({{ item.year }}){% endif %}
+                    </h3>
+
+                    <p>
+                        Trakt ID: {{ item.trakt_id|default:"Unavailable" }}<br>
+                        TMDB ID: {{ item.tmdb_id|default:"Unavailable" }}<br>
+                        IMDb ID: {{ item.imdb_id|default:"Unavailable" }}
+                    </p>
+
+                    {% if item.match %}
+                        <p style="color:#ba2121;">
+                            Existing match: {{ item.match.title }}
+                            ({{ item.match_reason }})
+                        </p>
+                    {% elif item.trakt_id %}
+                        <label>
+                            <input type="checkbox" name="trakt_ids"
+                                   value="{{ item.trakt_id }}">
+                            Select this movie
+                        </label>
+                    {% else %}
+                        <p>Cannot select: Trakt ID unavailable.</p>
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            <p>Maximum 10 selected movies per batch.</p>
+            <button class="button default" type="submit"
+                    name="action" value="batch_preview">
+                Preview selected batch
+            </button>
+        </form>
+    {% elif query and request.method == "GET" %}
+        <p>No results found.</p>
+    {% endif %}
+
+    {% if preview_output %}
+        <div class="module" style="padding:18px; margin-top:20px;">
+            <h2>Batch preview / result</h2>
+            <pre style="white-space:pre-wrap; overflow-wrap:anywhere;">{{ preview_output }}</pre>
+
+            {% if can_import %}
+                <hr>
+                <h3>Confirm complete batch</h3>
+                <p>
+                    All selected movies will be imported together.
+                    New titles remain unpublished.
+                </p>
+
+                <form method="post"
+                      onsubmit="return confirm('Import this complete batch?');">
+                    {% csrf_token %}
+                    <input type="hidden" name="q" value="{{ query }}">
+
+                    {% for trakt_id in selected_ids %}
+                        <input type="hidden" name="trakt_ids"
+                               value="{{ trakt_id }}">
+                    {% endfor %}
+
+                    <button class="button default" type="submit"
+                            name="action" value="batch_import">
+                        Confirm batch import
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    <p style="margin-top:24px;">
+        <a href="/admin/">Back to Django Admin</a>
+        &nbsp;|&nbsp;
+        <a href="{% url 'catalogue_discovery' %}">Single-title discovery</a>
+    </p>
+</div>
+{% endblock %}

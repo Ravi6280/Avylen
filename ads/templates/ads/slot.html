@@ -1,0 +1,20 @@
+﻿{% if show_placeholder %}
+<div class="avylen-ad-slot"
+     data-ad-slot="{{ slot_name }}"
+     role="complementary"
+     aria-label="Advertisement placeholder"
+     style="width:100%;min-height:90px;margin:24px auto;padding:20px;
+            box-sizing:border-box;border:1px dashed #777;
+            border-radius:10px;display:flex;align-items:center;
+            justify-content:center;text-align:center;
+            background:rgba(128,128,128,0.06);">
+    <div>
+        <strong style="display:block;font-size:12px;letter-spacing:2px;">
+            ADVERTISEMENT
+        </strong>
+        <span style="font-size:12px;opacity:.65;">
+            AVYLEN development preview — {{ slot_name }}
+        </span>
+    </div>
+</div>
+{% endif %}
