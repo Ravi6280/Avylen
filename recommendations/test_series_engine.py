@@ -3,8 +3,9 @@
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 
-from movies.models import Genre, Title, UserRating, WatchlistItem
+from movies.models import ContentTag, Genre, Title, UserRating, WatchlistItem
 from recommendations.series_engine import (
+    _series_features,
     get_series_recommendations,
     get_similar_series,
 )
@@ -102,6 +103,21 @@ class SeriesRecommendationTests(TestCase):
         results = get_series_recommendations(self.user)
 
         self.assertNotIn(self.series_a, results)
+
+    def test_features_reuse_prefetched_genres_and_tags(self):
+        self.series_a.tags.add(ContentTag.objects.create(name="Rescue", slug="rescue"))
+        titles = list(Title.objects.prefetch_related("genres", "tags"))
+        with self.assertNumQueries(0):
+            features = {item.pk: _series_features(item) for item in titles}
+        self.assertIn("Action Rescue", features[self.series_a.pk])
+
+    def test_similar_series_query_count_is_constant(self):
+        for size in (3, 4):
+            if size == 4:
+                self.make_series("Extra", "extra", "Unrelated", self.comedy)
+            with self.subTest(size=size), self.assertNumQueries(5):
+                results = get_similar_series(self.series_a, limit=2)
+            self.assertEqual(results[0], self.series_b)
 
     def test_similar_series_returns_series(self):
         results = get_similar_series(self.series_a, limit=2)

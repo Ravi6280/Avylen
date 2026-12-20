@@ -10,8 +10,8 @@ from movies.models import Title, UserRating, WatchlistItem
 
 
 def _series_features(series):
-    genres = " ".join(series.genres.values_list("name", flat=True))
-    tags = " ".join(series.tags.values_list("name", flat=True))
+    genres = " ".join(genre.name for genre in series.genres.all())
+    tags = " ".join(tag.name for tag in series.tags.all())
 
     return " ".join([
         series.title or "",
