@@ -9,6 +9,7 @@
     <title>{{ movie.title }} | AVYLEN</title>
     <meta name="description" content="{{ movie.description|truncatewords:24 }}">
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <script defer src="{% static 'js/suggestions.js' %}" data-index="{% url 'search_titles' %}"></script>
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to content</a>

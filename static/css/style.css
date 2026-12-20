@@ -1279,3 +1279,31 @@ nav a, .profile, .nav-logout-button { font-size: 12px; letter-spacing: .025em; }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+#title-suggestions {
+    position: fixed;
+    z-index: 2000;
+    overflow-y: auto;
+    padding: 6px;
+    background: #14151b;
+    border: 1px solid rgba(216,173,99,.4);
+    border-radius: 15px;
+    box-shadow: 0 16px 40px rgba(0,0,0,.52);
+    overscroll-behavior: contain;
+}
+#title-suggestions a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 14px 12px;
+    font-size: 14px;
+    color: #faf8f3;
+    text-decoration: none;
+    border-radius: 10px;
+}
+#title-suggestions small { color: #e0bd83; white-space: nowrap; }
+#title-suggestions strong { overflow-wrap: anywhere; }
+#title-suggestions a:hover, #title-suggestions [aria-selected="true"] {
+    background: rgba(216,173,99,.16);
+}

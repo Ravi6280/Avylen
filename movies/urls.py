@@ -5,6 +5,7 @@ from .catalogue_batch import catalogue_batch
 
 urlpatterns = [
     path("", views.home, name="home"),
+    path("search/titles/", views.search_titles, name="search_titles"),
     path("search/", views.search_movies, name="search_movies"),
     path("title/<slug:slug>/", views.movie_detail, name="movie_detail"),
     path("watch/<slug:slug>/", views.watch_title, name="watch_title"),

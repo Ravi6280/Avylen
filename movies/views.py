@@ -4,6 +4,8 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Prefetch, Q
+from django.http import JsonResponse
+from django.urls import reverse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST, require_http_methods
@@ -190,6 +192,26 @@ def rate_title(request, slug):
     return redirect("movie_detail", slug=movie.slug)
 
 
+@require_http_methods(["GET"])
+def search_titles(request):
+    """Send a small published-title index once, keeping keystrokes local."""
+    titles = Title.objects.filter(is_published=True)
+    genre = request.GET.get("genre", "").strip()
+    if genre:
+        titles = titles.filter(genres__slug=genre)
+    titles = titles.only("title", "slug", "release_date", "content_type").order_by(
+        "-average_rating", "title", "pk"
+    )
+    return JsonResponse({"titles": [
+        {
+            "name": item.title,
+            "type": item.content_type,
+            "year": item.release_date.year if item.release_date else None,
+            "url": reverse("movie_detail", args=[item.slug]),
+        } for item in titles
+    ]})
+
+
 def search_movies(request):
     query = request.GET.get("q", "").strip()
     content_type = request.GET.get("type", "")
@@ -236,7 +258,7 @@ def watch_title(request, slug):
 
     available = _playback_available(title)
     action = request.POST.get("action") if request.method == "POST" else None
-    start = available and action in {"play", "play_unsandboxed"}
+    start = available and action == "play"
     api_key = settings.NEXSTREAM_API_KEY.strip()
 
     error = None
@@ -319,6 +341,5 @@ def watch_title(request, slug):
         "selected_season": selected_season,
         "selected_episode": selected_episode,
         "embed_url": embed_url,
-        "unsandboxed": action == "play_unsandboxed",
         "playback_error": error,
     })
