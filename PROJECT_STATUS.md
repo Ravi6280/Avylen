@@ -1,5 +1,11 @@
 # AVYLEN project status
 
+**D1 — Render preparation complete locally.** requirements.txt is UTF-8 with requests pinned. render.yaml defines a free Python service with manual deploys, WhiteNoise collection, Gunicorn, a generated secret and an externally supplied DATABASE_URL. Render hostname handling and /health/ passed local production-mode smoke checks with dummy settings. Linux Python 3.13 pip resolution passed in dry-run mode. Django reported W005 and W021; review domain scope before enabling subdomain HSTS or preload. No live deployment, push or database migrations performed.
+
+**D2 — local pre-push validation passed.** Render JSON schema validation passed. Clean 123-file snapshot tested on Windows with existing Python 3.10 dependencies, dummy production settings and isolated SQLite for tests. Static collection, CSS, process health, migration consistency and all 68 movies tests passed. W005 and W021 remain. Pattern checks found no apparent live credentials. Keep .vscode and unrelated untracked files out of Git.
+
+**D3 — GitHub handoff.** Target Ravi6280/Avylen on main. Check the Render build check workflow for the pushed commit before deployment. It tests Ubuntu with .python-version, Gunicorn, CSS and process health. D4 requires hosted PostgreSQL. Apply migrations and transfer reviewed catalogue data separately before public use. No local posters, uploads or ML artifacts in Git. Production playback and ad placeholders remain disabled.
+
 **Personal posters integrated.** Refresh with manage.py prepare_posters --personal. The local personal_posters.json index stores paths only. Loopback requests with DEBUG on and ADS_ENABLED off use TMDB images when approved posters are absent. Local search rendered 348 movie and 149 series URLs. Six sample images and the credits logo returned HTTP 200. Test entries #1–3 use title covers. All 66 movies tests passed on SQLite. No artwork approvals changed. Keep commercial licensing and manual review separate.
 
 **All 500 titles published.** Parallel Worlds (#3) and Preacher (#151) were published by owner request. Both passed local anonymous search and detail checks. External deployment unverified.

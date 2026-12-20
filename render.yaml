@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: avylen
+    runtime: python
+    plan: free
+    autoDeployTrigger: "off"
+    buildCommand: >-
+      python -m pip install -r requirements.txt &&
+      python manage.py check --deploy &&
+      python manage.py collectstatic --noinput
+    startCommand: 'python -m gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 1 --threads 2'
+    healthCheckPath: /health/
+    envVars:
+      - key: DJANGO_ENV
+        value: production
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: DISABLE_ML_RECOMMENDATIONS
+        value: "True"
+      - key: NEXSTREAM_ENABLED
+        value: "False"

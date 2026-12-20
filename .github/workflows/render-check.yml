@@ -1,0 +1,35 @@
+name: Render build check
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DJANGO_ENV: production
+      DJANGO_DEBUG: "False"
+      RENDER_EXTERNAL_HOSTNAME: avylen-test.onrender.com
+      DATABASE_URL: postgresql://test@127.0.0.1:1/unavailable
+      DISABLE_ML_RECOMMENDATIONS: "True"
+      NEXSTREAM_ENABLED: "False"
+      PORT: "10000"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+      - run: python -m pip install -r requirements.txt
+      - run: python -m pip check
+      - name: Check build and start Gunicorn
+        run: |
+          export DJANGO_SECRET_KEY="$(openssl rand -hex 48)"
+          python manage.py check --deploy
+          python manage.py collectstatic --noinput --verbosity 0
+          python -m gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 1 --threads 2 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl -fsS --retry 8 --retry-connrefused --retry-delay 1 -H "Host: $RENDER_EXTERNAL_HOSTNAME" -H 'X-Forwarded-Proto: https' "http://127.0.0.1:$PORT/health/" | grep -qx ok
+          curl -fsS -H "Host: $RENDER_EXTERNAL_HOSTNAME" -H 'X-Forwarded-Proto: https' "http://127.0.0.1:$PORT/static/css/style.css" -o /dev/null

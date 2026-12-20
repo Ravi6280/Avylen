@@ -41,12 +41,16 @@ ALLOWED_HOSTS = [
     host.strip()
     for host in os.getenv(
         "DJANGO_ALLOWED_HOSTS",
-        "127.0.0.1,localhost"
+        "" if IS_PRODUCTION else "127.0.0.1,localhost"
     ).split(",")
     if host.strip()
 ]
 
-if IS_PRODUCTION and (DEBUG or not ALLOWED_HOSTS):
+RENDER_HOST = os.getenv("RENDER_EXTERNAL_HOSTNAME", "").strip()
+if IS_PRODUCTION and RENDER_HOST and RENDER_HOST not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(RENDER_HOST)
+
+if IS_PRODUCTION and (DEBUG or not ALLOWED_HOSTS or "*" in ALLOWED_HOSTS):
     raise ImproperlyConfigured(
         "Production requires DEBUG=False and configured ALLOWED_HOSTS."
     )
@@ -206,7 +210,7 @@ AVYLEN_RECOMMENDATION_ALPHA = 0.9
 ADS_ENABLED = False
 ADS_PROVIDER = "placeholder"
 ADSENSE_CLIENT_ID = ""
-ADS_TEST_MODE = True
+ADS_TEST_MODE = not IS_PRODUCTION
 
 # AVYLEN locally stored, approved artwork.
 MEDIA_URL = "/media/"
@@ -238,3 +242,5 @@ if IS_PRODUCTION:
         ).split(",")
         if origin.strip()
     ]
+    if RENDER_HOST and f"https://{RENDER_HOST}" not in CSRF_TRUSTED_ORIGINS:
+        CSRF_TRUSTED_ORIGINS.append(f"https://{RENDER_HOST}")
