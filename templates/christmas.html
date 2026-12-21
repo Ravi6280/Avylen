@@ -1,0 +1,37 @@
+﻿{% load static %}
+<section class="winter" aria-labelledby="winter-heading">
+    <div class="winter-copy">
+        <span class="eyebrow"><span aria-hidden="true">✦</span> AVYLEN &nbsp; / &nbsp; Holiday edition</span>
+        <h1 id="winter-heading">Christmas<br><em>movie nights.</em></h1>
+        <p>From a house full of traps to a kingdom of ice. Pick a favourite or let us choose tonight’s film.</p>
+        <div class="winter-actions">
+            <a class="btn-primary" href="#holiday-picks">Browse holiday picks <span aria-hidden="true">↓</span></a>
+            <button class="btn-secondary" type="button" id="gift" hidden>
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true">
+                    <path d="M2 8h20v5H2zM4 13v8h16v-8M12 8v13M12 8C1 9 4-3 12 8c8-11 11 1 0 0Z"/>
+                </svg> Surprise me
+            </button>
+        </div>
+    </div>
+    <div class="winter-art" aria-hidden="true">
+        <img src="{% static 'christmas.svg' %}" width="520" height="480" alt="" fetchpriority="high">
+    </div>
+    <div id="snow" aria-hidden="true"></div>
+    <button id="snow-toggle" type="button" hidden aria-pressed="false" aria-label="Snowfall">
+        <span aria-hidden="true">❄</span> <span id="snow-label">Snow off</span>
+    </button>
+</section>
+<section class="content-section" id="holiday-picks" aria-labelledby="picks-heading">
+    <div class="section-heading">
+        <div><span class="eyebrow">The Christmas collection</span><h2 id="picks-heading">Holiday picks</h2></div>
+        <span class="section-index" aria-hidden="true">✦ &nbsp; ✦ &nbsp; ✦</span>
+    </div>
+    <div class="movie-grid">
+        {% for movie in holiday %}
+        <a href="{% url 'movie_detail' movie.slug %}" class="movie-card">
+            {% include "poster_card.html" with poster=movie detail=False only %}
+            <div class="movie-info"><h3>{{ movie.title }}</h3><span class="card-rating">{{ movie.release_date|date:"Y" }}</span></div>
+        </a>
+        {% endfor %}
+    </div>
+</section>

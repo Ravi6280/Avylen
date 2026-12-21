@@ -6,6 +6,7 @@ from django.contrib.auth.decorators import login_required
 from django.db.models import Prefetch, Q
 from django.http import JsonResponse
 from django.urls import reverse
+from django.utils import timezone
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST, require_http_methods
@@ -25,6 +26,20 @@ from recommendations.series_engine import (
 
 def published_genres():
     return Genre.objects.filter(titles__is_published=True).distinct().order_by("name")
+
+
+def christmas_picks():
+    today = timezone.localdate()
+    if today.month != 12 and not (today.month == 1 and today.day <= 5):
+        return []
+    order = (
+        "home-alone", "frozen", "harry-potter-and-the-philosophers-stone",
+        "home-alone-2-lost-in-new-york", "die-hard", "frozen-ii",
+    )
+    movies = Title.objects.filter(
+        is_published=True, content_type=Title.ContentType.MOVIE
+    ).in_bulk(order, field_name="slug")
+    return [movies[slug] for slug in order if slug in movies]
 
 
 def home(request):
@@ -94,7 +109,8 @@ def home(request):
                 recommended_series = []
 
     # Attach eligible artwork in one query for all homepage titles.
-    homepage_titles = []
+    holiday = christmas_picks()
+    homepage_titles = list(holiday)
     if featured:
         homepage_titles.append(featured)
     homepage_titles.extend(trending_movies)
@@ -106,6 +122,7 @@ def home(request):
     return render(request, "home.html", {
         "tmdb_credits": personal,
         "featured": featured,
+        "holiday": holiday,
         "trending_movies": trending_movies,
         "popular_series": popular_series,
         "series_count": series_count,

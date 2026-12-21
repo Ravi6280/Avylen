@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 520 480">
+ <defs>
+  <radialGradient id="sky" cx=".46" cy=".75" r=".78"><stop stop-color="#68aea6"/><stop offset=".63" stop-color="#144754"/><stop offset="1" stop-color="#071624"/></radialGradient>
+  <radialGradient id="glass" cx=".5" cy=".46" r=".56"><stop offset=".76" stop-color="#c4ffff" stop-opacity="0"/><stop offset=".94" stop-color="#afeafa" stop-opacity=".19"/><stop offset=".98" stop-color="#132a37" stop-opacity=".5"/><stop offset="1" stop-color="#a8e2ea"/></radialGradient>
+  <linearGradient id="brass"><stop stop-color="#643222"/><stop offset=".2" stop-color="#d29650"/><stop offset=".4" stop-color="#ffe6ae"/><stop offset=".7" stop-color="#bb743d"/><stop offset=".92" stop-color="#613423"/><stop offset="1" stop-color="#e6b776"/></linearGradient>
+  <linearGradient id="wood"><stop stop-color="#280e16"/><stop offset=".35" stop-color="#993b35"/><stop offset=".65" stop-color="#641d23"/><stop offset="1" stop-color="#200c16"/></linearGradient>
+  <radialGradient id="aura"><stop stop-color="#ffc562" stop-opacity=".75"/><stop offset="1" stop-color="#ffc562" stop-opacity="0"/></radialGradient>
+  <clipPath id="orb"><circle cx="260" cy="211" r="185"/></clipPath>
+  <g id="pine">
+   <path fill="#092f32" d="M0 0l-20 45 9-2-18 34 13-3-21 39q35 10 74 0L16 74l13 3-18-34 9 2Z"/>
+   <path fill="#c5e4e4" d="M0 0l-18 40 15-10 5 6 5-5 10 7ZM-12 46l-15 27 20-12 9 7 9-8 15 11-13-25 3 12-14-10-15 11ZM-19 81l-16 29 20-13 10 5 10-9 23 11-14-22 3 9-14-8-18 8Z"/>
+  </g>
+  <path id="star" d="M0-13L3-3 13 0 3 3 0 13-3 3-13 0-3-3Z" fill="#ffe2a0"/>
+  <pattern id="dust" width="73" height="59" patternUnits="userSpaceOnUse"><g fill="#fff"><circle cx="8" cy="16" r="1.5"/><circle cx="52" cy="40" r="1"/><circle cx="30" cy="7" r=".8"/><circle cx="68" cy="19" r=".75"/></g></pattern>
+  <g id="window"><rect width="22" height="29" rx="2" fill="#ffdc8a" stroke="#54212a" stroke-width="3"/><path d="M11 0v29M0 13h22" stroke="#92392a" stroke-width="2"/></g>
+ </defs>
+ <ellipse cx="260" cy="445" rx="209" ry="19" fill="#000" opacity=".38"/>
+ <use xlink:href="#star" transform="translate(55 130)"/><use xlink:href="#star" transform="translate(451 84) scale(.75)"/><use xlink:href="#star" transform="translate(462 313) scale(1.2)"/>
+ <g clip-path="url(#orb)">
+  <rect width="520" height="440" fill="url(#sky)"/>
+  <circle cx="326" cy="124" r="89" fill="url(#aura)" opacity=".55"/>
+  <circle cx="326" cy="124" r="34" fill="#fff1c6"/>
+  <path fill="#34717b" d="M52 265L170 145l43 52 78-65 91 88 37-29 58 69v105H54Z"/>
+  <path fill="#b5d9de" d="M125 191l45-46 43 52-40-27-9 15-5-11ZM234 180l57-48 57 55-53-29-10 9-9-6Z"/>
+  <rect width="520" height="360" fill="url(#dust)"/>
+  <use xlink:href="#pine" transform="translate(115 173) scale(1.16)"/>
+  <use xlink:href="#pine" transform="translate(392 147) scale(1.45)"/>
+  <use xlink:href="#pine" transform="translate(348 200) scale(.8)"/>
+  <path d="M60 284Q137 251 266 280T463 257V410H60Z" fill="#bfdde1"/>
+  <path d="M228 235h127v65H228Z" fill="#602938"/>
+  <path d="M315 178h19v45h-19Z" fill="#954333"/>
+  <path d="M310 178h29" stroke="#fff" stroke-width="9" stroke-linecap="round"/>
+  <path d="M226 246l48-59h55l39 59Z" fill="#732634"/>
+  <path d="M261 186h67l42 53h-74Z" fill="#eafafb"/>
+  <path fill="#b44936" d="M210 299v-61l48-49 48 49v61Z"/>
+  <path d="M200 244l58-60 57 60" fill="none" stroke="#fff9e7" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="258" cy="225" r="10" fill="#ffd882" stroke="#6c2324" stroke-width="4"/>
+  <use xlink:href="#window" x="221" y="255"/><use xlink:href="#window" x="318" y="255"/>
+  <path d="M257 300v-46h31v46" fill="#421b20"/><rect x="262" y="260" width="21" height="39" fill="#ffd377"/>
+  <circle cx="272" cy="279" r="54" fill="url(#aura)"/>
+  <path d="M60 304Q159 277 268 298T469 284v117H60Z" fill="#f1fafa"/>
+  <path d="M272 298Q318 323 258 337T301 398H186Q161 356 239 331T267 298Z" fill="#b2d0dc"/>
+  <use xlink:href="#pine" transform="translate(171 131) scale(1.7)"/>
+  <path d="M150 200q27 17 42 0m-53 50q31 21 65-2m-80 46q41 22 92-1" fill="none" stroke="#f1ba55" stroke-width="5" stroke-linecap="round" stroke-dasharray="1 10"/>
+  <circle cx="171" cy="133" r="43" fill="url(#aura)"/><use xlink:href="#star" transform="translate(171 132) scale(1.5)"/>
+  <use xlink:href="#pine" transform="translate(366 231) scale(1.14)"/>
+  <circle cx="260" cy="211" r="185" fill="url(#glass)"/>
+  <path d="M111 149Q138 78 221 54" stroke="white" stroke-opacity=".25" stroke-width="13" stroke-linecap="round" fill="none"/>
+ </g>
+ <circle cx="260" cy="211" r="185" fill="none" stroke="#e5ffff" stroke-opacity=".58" stroke-width="2"/>
+ <path d="M137 383h246l20 52H117Z" fill="url(#wood)"/>
+ <rect x="128" y="375" width="264" height="15" rx="7" fill="url(#brass)"/>
+ <rect x="107" y="429" width="306" height="16" rx="8" fill="url(#brass)"/>
+ <text x="264" y="416" text-anchor="middle" font-family="Georgia,serif" font-size="16" letter-spacing="8" fill="#ffe1a7">AVYLEN</text>
+</svg>

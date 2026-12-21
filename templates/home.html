@@ -12,6 +12,10 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     <script defer src="{% static 'js/suggestions.js' %}" data-index="{% url 'search_titles' %}"></script>
+    {% if holiday %}
+    <link rel="stylesheet" href="{% static 'css/christmas.css' %}">
+    <script defer src="{% static 'js/christmas.js' %}"></script>
+    {% endif %}
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -50,7 +54,9 @@
     </div>
     {% endif %}
 
-    {% if featured %}
+    {% if holiday %}
+        {% include "christmas.html" %}
+    {% elif featured %}
     <section class="hero" aria-labelledby="featured-title"
         style="background-image: linear-gradient(90deg, rgba(8,9,12,.97) 0%, rgba(8,9,12,.78) 46%, rgba(8,9,12,.15) 100%), linear-gradient(0deg, #08090c 0%, transparent 40%), {% if featured.approved_backdrop_url %}url('{{ featured.approved_backdrop_url }}'){% else %}none{% endif %};">
         <div class="hero-content">
