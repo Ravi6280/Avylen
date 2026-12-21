@@ -13,6 +13,27 @@
         .watch-header h1 { margin:5px 0; }
         .watch-player { width:100%; aspect-ratio:16/9; background:#000; border-radius:14px; overflow:hidden; border:1px solid rgba(255,255,255,.12); }
         .watch-player iframe { width:100%; height:100%; border:0; display:block; }
+        .player-shell { display:flex; flex-direction:column; align-items:flex-end; gap:8px; }
+        .screen-toggle {
+            display:inline-flex; align-items:center; justify-content:center; gap:9px;
+            min-height:44px; padding:0 15px; border:1px solid #756340; border-radius:22px;
+            background:#151515; color:#f2d49b; font:600 14px/1.2 system-ui; cursor:pointer;
+        }
+        .screen-toggle[hidden] { display:none; }
+        .screen-toggle:focus-visible { outline:3px solid white; outline-offset:2px; }
+        .player-shell.expanded {
+            position:fixed; inset:0; z-index:3000; background:black;
+            width:100%; height:100%; height:100dvh; gap:0;
+        }
+        .player-shell.expanded .watch-player { height:100%; aspect-ratio:auto; border:0; border-radius:0; }
+        .expanded .screen-toggle {
+            position:absolute; z-index:1; top:calc(8px + env(safe-area-inset-top, 0px));
+            right:calc(8px + env(safe-area-inset-right, 0px)); background:rgba(10,10,12,.78);
+            width:44px; padding:0; color:white; border-color:#ffffff55;
+        }
+        .expanded .screen-toggle span, .expanded .expand-icon, .collapse-icon { display:none; }
+        .expanded .collapse-icon { display:block; }
+        html.player-open, html.player-open body { overflow:hidden; }
         .watch-error { padding:24px; background:#24191b; border:1px solid #704047; border-radius:12px; }
         .episode-picker { display:flex; flex-wrap:wrap; gap:10px; margin:22px 0; }
         .episode-picker a { padding:10px 14px; border:1px solid rgba(255,255,255,.18); border-radius:8px; text-decoration:none; }
@@ -51,15 +72,27 @@
             <p>{{ playback_error }}</p>
         </div>
     {% elif embed_url %}
-        <div class="watch-player">
-            <iframe
-                src="{{ embed_url }}"
-                title="NexStream player for {{ movie.title }}"
-                allow="autoplay; fullscreen; picture-in-picture"
-                allowfullscreen
-                referrerpolicy="strict-origin-when-cross-origin">
-            </iframe>
+        <div id="player-shell" class="player-shell">
+            <button id="screen-toggle" class="screen-toggle" type="button" hidden
+                    aria-label="Fullscreen" title="Fullscreen" aria-controls="watch-player">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                     stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path class="expand-icon" d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/>
+                    <path class="collapse-icon" d="M3 9h6V3m6 0v6h6M3 15h6v6m6 0v-6h6"/>
+                </svg>
+                <span>Fullscreen</span>
+            </button>
+            <div id="watch-player" class="watch-player">
+                <iframe
+                    src="{{ embed_url }}"
+                    title="NexStream player for {{ movie.title }}"
+                    allow="autoplay; fullscreen; picture-in-picture"
+                    allowfullscreen
+                    referrerpolicy="strict-origin-when-cross-origin">
+                </iframe>
+            </div>
         </div>
+        <script defer src="{% static 'js/fullscreen.js' %}"></script>
     {% else %}
         <form method="post">
             {% csrf_token %}

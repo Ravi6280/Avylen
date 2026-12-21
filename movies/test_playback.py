@@ -41,6 +41,17 @@ class PlaybackTests(TestCase):
         self.assertNotContains(response, "sandbox")
         self.assertNotContains(response, "Retry without")
 
+    def test_fullscreen_control_only_with_active_player(self):
+        for url in ("/watch/film/", "/watch/show/?season=0&episode=3"):
+            with self.subTest(url=url):
+                self.assertNotContains(self.client.get(url), 'id="screen-toggle"')
+                response = self.play(url)
+                self.assertContains(response, 'id="screen-toggle"', count=1)
+                self.assertContains(response, 'id="player-shell"', count=1)
+                self.assertContains(response, 'js/fullscreen.js')
+                self.assertContains(response, 'allowfullscreen')
+        self.assertNotContains(self.play("/watch/show/?season=999"), 'id="screen-toggle"')
+
     def test_csrf(self):
         client = Client(enforce_csrf_checks=True)
         self.assertEqual(client.post("/watch/film/", {"action": "play"}).status_code, 403)
