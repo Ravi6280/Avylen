@@ -8,7 +8,7 @@ from django.db import DatabaseError, transaction
 from .models import Event
 
 logger = logging.getLogger(__name__)
-PAGES = {"home", "search_movies", "movie_detail", "watch_title", "my_watchlist", "profile"}
+PAGES = {"guide", "home", "search_movies", "movie_detail", "watch_title", "my_watchlist", "profile"}
 BOT = re.compile(r"bot|crawler|spider|python-|curl/|wget/|headless|go-http|preview|uptimerobot", re.I)
 COOKIE = "avylen_visit"
 

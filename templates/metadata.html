@@ -1,0 +1,18 @@
+<title>{{ seo.title }}</title>
+<meta name="description" content="{{ seo.description }}">
+<link rel="canonical" href="{{ seo.url }}">
+<meta property="og:site_name" content="AVYLEN">
+<meta property="og:type" content="{% if movie.content_type == 'movie' %}video.movie{% elif movie.content_type == 'series' %}video.tv_show{% else %}website{% endif %}">
+<meta property="og:title" content="{{ seo.title }}">
+<meta property="og:description" content="{{ seo.description }}">
+<meta property="og:url" content="{{ seo.url }}">
+<meta name="twitter:card" content="summary">
+{% if seo.image %}<meta property="og:image" content="{{ seo.image }}">{% endif %}
+{% if movie %}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"{% if movie.content_type == 'movie' %}Movie{% else %}TVSeries{% endif %}",
+"name":"{{ movie.title|escapejs }}","url":"{{ seo.url|escapejs }}","description":"{{ seo.description|escapejs }}"{% if movie.release_date %},
+"datePublished":"{{ movie.release_date|date:'Y-m-d' }}"{% endif %}{% if seo.image %},
+"image":"{{ seo.image|escapejs }}"{% endif %}}
+</script>
+{% endif %}

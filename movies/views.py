@@ -4,7 +4,8 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Prefetch, Q
-from django.http import JsonResponse
+from django.http import Http404, JsonResponse
+from django.utils.text import Truncator
 from django.urls import reverse
 from django.utils import timezone
 from django.shortcuts import get_object_or_404, redirect, render
@@ -13,6 +14,8 @@ from django.views.decorators.http import require_POST, require_http_methods
 
 from movies.artwork import attach_display_posters
 from movies.forms import RatingForm
+from movies.guides import GUIDES
+from movies.seo import metadata
 from movies.models import Episode, Genre, Title, UserRating
 from recommendations.ml_engine import (
     get_personalized_recommendations,
@@ -110,7 +113,15 @@ def home(request):
 
     # Attach eligible artwork in one query for all homepage titles.
     holiday = christmas_picks()
-    homepage_titles = list(holiday)
+    candidates = Title.objects.filter(is_published=True).in_bulk(
+        [slug for guide in GUIDES.values() for slug in guide["picks"]], field_name="slug"
+    )
+    shelves = []
+    for key, guide_data in GUIDES.items():
+        cover = next((candidates[s] for s in guide_data["picks"] if s in candidates), None)
+        if cover:
+            shelves.append((key, guide_data, cover))
+    homepage_titles = list(holiday) + [cover for _, _, cover in shelves]
     if featured:
         homepage_titles.append(featured)
     homepage_titles.extend(trending_movies)
@@ -121,6 +132,9 @@ def home(request):
 
     return render(request, "home.html", {
         "tmdb_credits": personal,
+        "seo": metadata(request, "AVYLEN | Discover Movies & TV Series",
+                        "Find your next movie or TV series with curated watch guides, genre filters, episode lists and personal watchlists.", reverse("home")),
+        "shelves": shelves,
         "featured": featured,
         "holiday": holiday,
         "trending_movies": trending_movies,
@@ -131,6 +145,22 @@ def home(request):
         "recommendation_is_personalized": recommendation_is_personalized,
         "recommended_series": recommended_series,
         "series_recommendation_is_personalized": series_recommendation_is_personalized,
+    })
+
+
+def guide(request, key):
+    data = GUIDES.get(key)
+    if not data:
+        raise Http404
+    titles = Title.objects.filter(is_published=True).in_bulk(data["picks"], field_name="slug")
+    picks = [(titles[s], note) for s, note in data["picks"].items() if s in titles]
+    if not picks:
+        raise Http404
+    credits = attach_display_posters(request, list(titles.values()))
+    return render(request, "movies/guide.html", {
+        "guide": data, "picks": picks, "tmdb_credits": credits,
+        "seo": metadata(request, data["name"] + " | AVYLEN", data["intro"],
+                        reverse("guide", args=[key]), picks[0][0].display_poster_url),
     })
 
 
@@ -177,7 +207,15 @@ def movie_detail(request, slug):
     request.insight = {"title_id": movie.pk}
     personal = attach_display_posters(request, [movie, *similar_movies])
 
+    year = f" ({movie.release_date.year})" if movie.release_date else ""
+    label = f"{movie.title}{year} | {movie.get_content_type_display()} | AVYLEN"
+    summary = Truncator(movie.description.strip()).chars(155) or (
+        f"Explore {movie.title}{year} on AVYLEN and discover similar titles for your watchlist."
+    )
     return render(request, "movies/detail.html", {
+        "seo": metadata(request, label, summary, reverse("movie_detail", args=[slug]),
+                        movie.display_poster_url),
+        "guides": [(key, item) for key, item in GUIDES.items() if slug in item["picks"]],
         "tmdb_credits": personal,
         "movie": movie,
         "similar_movies": similar_movies,

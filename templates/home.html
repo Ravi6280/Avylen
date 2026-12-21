@@ -6,8 +6,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#08090c">
-    <title>AVYLEN — Discover Something Worth Watching</title>
-    <meta name="description" content="Discover movies and series selected around your taste with AVYLEN.">
+    {% include "metadata.html" %}
+    <link rel="stylesheet" href="{% static 'css/guides.css' %}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
@@ -90,6 +90,19 @@
     </section>
     {% endif %}
 
+    {% if shelves %}
+    <section class="content-section" id="guides">
+        <div class="section-heading"><div><span class="eyebrow">AVYLEN watch guides</span><h2>What kind of night is it?</h2></div></div>
+        <div class="guide-shelf">
+            {% for key,guide,cover in shelves %}
+            <a class="guide-tile" href="{% url 'guide' key %}">
+                <div class="movie-card">{% include "poster_card.html" with poster=cover detail=False only %}</div>
+                <div><span class="eyebrow">{{ guide.label }}</span><strong>{{ guide.name }}</strong><span class="guide-link">Read guide &rarr;</span></div>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
     {% ad_slot "home_top_banner" %}
 
     {% if user.is_authenticated %}

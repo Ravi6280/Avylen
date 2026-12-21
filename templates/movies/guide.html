@@ -1,0 +1,36 @@
+﻿{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% include "metadata.html" %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/guides.css' %}">
+</head>
+<body>
+<header class="navbar">
+    <a href="/" class="logo">AVYLEN<span>.</span></a>
+    <nav aria-label="Main navigation"><a href="/#guides">All guides</a><a href="{% url 'search_movies' %}">Browse titles</a></nav>
+</header>
+<main class="content-section reading">
+    <span class="eyebrow">AVYLEN &nbsp; / &nbsp; Watch guide</span>
+    <h1>{{ guide.name }}</h1>
+    <p>{{ guide.intro }}</p>
+    {% for movie,note in picks %}
+    <article>
+        <a class="movie-card" href="{% url 'movie_detail' movie.slug %}">
+            {% include "poster_card.html" with poster=movie detail=False only %}
+        </a>
+        <div><span class="eyebrow">{{ movie.get_content_type_display }} · {{ movie.release_date|date:"Y" }}</span>
+            <h2><a href="{% url 'movie_detail' movie.slug %}">{{ movie.title }}</a></h2>
+            <p>{{ note }}</p>
+            <a class="guide-link" href="{% url 'movie_detail' movie.slug %}">Explore title ↗</a>
+        </div>
+    </article>
+    {% endfor %}
+    <a class="btn-secondary" href="/#guides">Explore more guides</a>
+</main>
+{% include "poster_credits.html" %}
+</body>
+</html>

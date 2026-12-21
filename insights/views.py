@@ -17,7 +17,7 @@ from .models import Event
 
 IST = ZoneInfo("Asia/Kolkata")
 PAGE_NAMES = {
-    "home": "Home", "search_movies": "Search & browse", "movie_detail": "Title pages",
+    "guide": "Watch guides", "home": "Home", "search_movies": "Search & browse", "movie_detail": "Title pages",
     "watch_title": "Watch pages", "my_watchlist": "Watchlist", "profile": "Profile",
 }
 
