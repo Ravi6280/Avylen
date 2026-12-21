@@ -16,6 +16,9 @@
     <div class="nav-right"><form method="POST" action="{% url 'logout' %}" class="nav-logout-form">{% csrf_token %}<button type="submit" class="profile nav-logout-button">Logout</button></form></div>
 </header>
 <main id="main-content">
+    {% if user.is_staff or perms.insights.view_event %}
+        <a class="btn-secondary" href="{% url 'analytics' %}">AVYLEN Analytics</a>
+    {% endif %}
 <section class="content-section profile-page">
     <div class="page-intro"><span class="eyebrow">Your AVYLEN account</span><h1>Welcome back,<br><em>{{ request.user.username }}</em><span class="title-period">.</span></h1><p class="recommendation-subtitle">Your personal space for everything you want to watch.</p></div>
     <div class="profile-card profile-dashboard">

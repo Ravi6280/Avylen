@@ -1,0 +1,49 @@
+﻿{% load static tz %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex,nofollow">
+    <title>Analytics | AVYLEN</title>
+    <link rel="stylesheet" href="{% static 'css/insights.css' %}">
+</head>
+<body>
+<header><a href="/">AVYLEN<span>.</span></a><a href="{% url 'profile' %}">My profile ↗</a></header>
+<main>
+    <div class="top">
+        <div><small>PRIVATE &nbsp; / &nbsp; {{ now }} IST</small><h1>Audience overview</h1></div>
+        <nav aria-label="Reporting window">{% for value,label in ranges %}
+            <a href="?days={{ value }}" {% if value == days %}aria-current="page"{% endif %}>{{ label }}</a>
+        {% endfor %}</nav>
+    </div>
+    {% if not enabled %}<p>Collection is switched off in this environment.</p>{% endif %}
+    <div class="summary"><span><b>{{ active }}</b> active browser sessions in the last 5 minutes</span>
+        <a href="?days={{ days }}">Refresh ↻</a></div>
+    <section class="cards" aria-label="Totals">
+        {% for name,total in cards %}<article>{{ name }}<strong>{{ total }}</strong></article>{% endfor %}
+    </section>
+    <article class="chart">
+        <h2>Page views by {% if days == 1 %}hour{% else %}day{% endif %}</h2>
+        <div class="scroll" tabindex="0" aria-label="Page view counts, scroll for more">
+            {% for label,count,height in bars %}
+            <div class="column"><b>{{ count }}</b><div><i style="height:{{ height }}%"></i></div>{{ label }}</div>
+            {% endfor %}
+        </div>
+    </article>
+    <div class="panels">
+        {% for heading,rows in panels %}
+        <article><h2>{{ heading }}</h2>
+            {% for label,count in rows %}<div class="row"><span>{{ label }}</span><b>{{ count }}</b></div>
+            {% empty %}<p>No activity in this period.</p>{% endfor %}
+        </article>
+        {% endfor %}
+        <article><h2>Reading these numbers</h2>
+            <p>{% if first %}First recorded event on {{ first|timezone:"Asia/Kolkata"|date:"j M Y, H:i" }} IST.{% else %}Waiting for the first recorded visit.{% endif %} New accounts come from registration dates.</p>
+            <p>A session is one browser cookie, not a verified person. Recent activity does not mean someone is still watching. Play clicks count player requests, even if the video fails.</p>
+            <p>Staff, common bots and privacy opt-outs are excluded from traffic. Search counts exclude suggestions. No raw search text is stored.</p>
+        </article>
+    </div>
+</main>
+</body>
+</html>

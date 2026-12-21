@@ -182,7 +182,18 @@
 
 <footer class="site-footer">
     <div class="footer-brand"><a href="/" class="logo">AVYLEN<span>.</span></a><p>Discover something worth watching.</p></div>
-    <div class="footer-meta"><span>Independent discovery for curious viewers.</span><span>© 2026 AVYLEN. All rights reserved.</span></div>
+    <div class="footer-meta"><details style="max-width:30rem;text-align:left">
+        <summary style="cursor:pointer">Analytics preferences</summary>
+        <p>AVYLEN uses a random session cookie to count visits, device types, searches, title views and play clicks. The dashboard does not store search text or IP addresses. This choice applies to this browser and does not control external players.</p>
+        <form method="post" action="{% url 'analytics_preferences' %}">
+            {% csrf_token %}
+            {% if request.COOKIES.avylen_optout %}
+            <button class="btn-secondary" name="tracking" value="on">Allow analytics</button>
+            {% else %}
+            <button class="btn-secondary" name="tracking" value="off">Turn off analytics</button>
+            {% endif %}
+        </form>
+    </details><span>© 2026 AVYLEN. All rights reserved.</span></div>
 </footer>
 {% include "poster_credits.html" %}
 </body>

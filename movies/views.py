@@ -174,6 +174,7 @@ def movie_detail(request, slug):
             current_rating = existing_rating.rating
             rating_form = RatingForm(initial={"rating": str(existing_rating.rating)})
 
+    request.insight = {"title_id": movie.pk}
     personal = attach_display_posters(request, [movie, *similar_movies])
 
     return render(request, "movies/detail.html", {
@@ -248,6 +249,11 @@ def search_movies(request):
         results = results.filter(content_type=content_type)
 
     results = list(results.order_by("-average_rating"))
+    request.insight = {
+        "searched": bool(query),
+        "empty": bool(query) and not results,
+        "genre": selected_genre.slug if selected_genre else "",
+    }
     personal = attach_display_posters(request, results)
     return render(request, "movies/search.html", {
         "tmdb_credits": personal,
@@ -361,6 +367,13 @@ def watch_title(request, slug):
     if not available and not error:
         error = "Playback is currently unavailable for this title."
 
+    if embed_url:
+        request.insight = {
+            "title_id": title.pk,
+            "provider": "VidCore" if vidcore else "NexStream",
+            "season": selected_season.season_number if selected_season else None,
+            "episode": selected_episode.episode_number if selected_episode else None,
+        }
     return render(request, "movies/watch.html", {
         "movie": title,
         "seasons": seasons,

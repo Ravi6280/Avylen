@@ -1,0 +1,33 @@
+*{box-sizing:border-box}
+body{margin:0;color:#f5f3ed;background:radial-gradient(ellipse at top right,#192527,transparent 45%),#090b10;font:15px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main,header{width:min(1220px,92%);margin:auto}
+header,.top,.row,.summary,nav{display:flex;justify-content:space-between;align-items:center;gap:12px}
+header{padding:22px 0;border-bottom:1px solid #ffffff20;margin-bottom:44px}
+a{color:#efc887;text-decoration:none}
+a:hover{text-decoration:underline}
+header a:first-child{font-weight:900;color:white;letter-spacing:.13em;font-size:21px}
+header span,small{color:#e7bd7c}
+small{letter-spacing:.12em;font-size:11px}
+.top,.summary{flex-wrap:wrap}
+h1{font-size:clamp(30px,4vw,50px);letter-spacing:-.055em;line-height:1.15;margin:10px 0}
+nav{gap:4px;padding:5px;background:#090b10;border:1px solid #ffffff22;border-radius:14px}
+nav a{padding:10px 15px;border-radius:10px;color:#cecdd4}
+nav [aria-current]{background:#f0ca8a;color:#211810;font-weight:700}
+.summary{color:#b4c4c4;margin:20px 0}
+.summary b{color:#7ce4ba}
+.cards,.panels{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+article{background:#151920;border:1px solid #ffffff13;border-radius:18px;padding:22px;min-width:0}
+.cards article{color:#b0b6c0;font-size:14px}
+strong{display:block;font-size:clamp(25px,3vw,42px);color:white;margin-top:5px;overflow-wrap:anywhere}
+.chart{margin:18px 0}
+h2{font-size:18px;letter-spacing:-.025em;margin:0 0 18px}
+.scroll{display:flex;overflow-x:auto;gap:6px;padding-bottom:10px}
+.column{flex:1 0 45px;text-align:center;color:#b5bec7;font-size:12px}
+.column div{height:135px;margin:8px auto;background:#ffffff06;border-bottom:1px solid #ffffff25;display:flex;align-items:end;justify-content:center}
+i{width:75%;max-width:66px;border-radius:6px 6px 0 0;background:linear-gradient(#ffdfa5,#be8944)}
+.panels{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:48px}
+.row{padding:10px 0;border-top:1px solid #ffffff12;overflow-wrap:anywhere}
+.row b,.column b{color:#f1cd91}
+p{color:#abb5bf}
+@media(max-width:960px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:620px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.panels{grid-template-columns:1fr}article{padding:15px}header{margin-bottom:25px}.cards{gap:9px}}

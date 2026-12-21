@@ -78,7 +78,10 @@ INSTALLED_APPS = [
     'recommendations',
     'watchlist',
     'ads',
+    'insights',
 ]
+
+INSIGHTS_ENABLED = os.getenv("INSIGHTS_ENABLED", "true" if IS_PRODUCTION else "false").lower() == "true"
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
@@ -89,6 +92,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'insights.tracking.collect',
 ]
 
 ROOT_URLCONF = 'config.urls'

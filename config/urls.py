@@ -4,12 +4,16 @@ from django.contrib import admin
 from django.http import HttpResponse
 from django.urls import path, include
 
+from insights.views import dashboard, preferences
+
 
 def health(request):
     return HttpResponse("ok", content_type="text/plain")
 
 
 urlpatterns = [
+    path("analytics/", dashboard, name="analytics"),
+    path("analytics/preferences/", preferences, name="analytics_preferences"),
     path("health/", health, name="health"),
     path("admin/", admin.site.urls),
     path("", include("movies.urls")),
