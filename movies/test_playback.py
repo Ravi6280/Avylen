@@ -52,23 +52,24 @@ class PlaybackTests(TestCase):
                 self.assertContains(response, 'allowfullscreen')
         self.assertNotContains(self.play("/watch/show/?season=999"), 'id="screen-toggle"')
 
-    def test_stellar_trial_is_opt_in(self):
-        url = "/watch/film/?trial=stellar"
-        self.assertNotContains(self.client.get("/watch/film/"), "Stellar")
-        self.assertNotContains(self.client.post("/watch/film/", {"action": "stellar"}), "<iframe")
+    def test_vidcore_trial_is_opt_in(self):
+        url = "/watch/film/?trial=vidcore"
+        self.assertNotContains(self.client.get("/watch/film/"), "VidCore")
+        self.assertNotContains(self.client.post("/watch/film/?trial=stellar", {"action": "stellar"}), "<iframe")
+        self.assertNotContains(self.client.post("/watch/film/", {"action": "vidcore"}), "<iframe")
         self.assertNotContains(self.client.get(url), "<iframe")
-        response = self.client.post(url, {"action": "stellar"})
-        self.assertContains(response, "https://stellar.rip/en/watch/embed/movie/21")
+        response = self.client.post(url, {"action": "vidcore"})
+        self.assertContains(response, "https://vidcore.org/embed/movie/21")
         self.assertNotContains(response, "apikey")
         self.assertContains(response, 'id="screen-toggle"')
         self.assertContains(self.play(url), "api.codespecters.com/embed/movie/21")
 
-    def test_stellar_episode_and_restrictions(self):
-        url = "/watch/show/?trial=stellar&season=2&episode=3"
-        data = {"action": "stellar"}
+    def test_vidcore_episode_and_restrictions(self):
+        url = "/watch/show/?trial=vidcore&season=2&episode=3"
+        data = {"action": "vidcore"}
         response = self.client.post(url, data)
-        self.assertContains(response, "https://stellar.rip/en/watch/embed/tv/32-2-3")
-        self.assertContains(response, "&amp;trial=stellar")
+        self.assertContains(response, "https://vidcore.org/embed/tv/32/2/3")
+        self.assertContains(response, "&amp;trial=vidcore")
         self.assertNotContains(self.client.post(url + "&episode=99", data), "<iframe")
         with self.settings(NEXSTREAM_ALLOWED_SLUGS=set()):
             self.assertNotContains(self.client.post(url, data), "<iframe")

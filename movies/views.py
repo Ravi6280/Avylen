@@ -275,8 +275,8 @@ def watch_title(request, slug):
 
     available = _playback_available(title)
     action = request.POST.get("action") if request.method == "POST" else None
-    trial = available and request.GET.get("trial") == "stellar"
-    stellar = trial and action == "stellar"
+    trial = available and request.GET.get("trial") == "vidcore"
+    vidcore = trial and action == "vidcore"
     start = available and action == "play"
     api_key = settings.NEXSTREAM_API_KEY.strip()
 
@@ -351,12 +351,12 @@ def watch_title(request, slug):
                 f"{selected_episode.episode_number}?{query}"
             )
 
-    if stellar and not error:
+    if vidcore and not error:
         if title.content_type == Title.ContentType.MOVIE:
             path = f"movie/{title.tmdb_id}"
         else:
-            path = f"tv/{title.tmdb_id}-{selected_season.season_number}-{selected_episode.episode_number}"
-        embed_url = f"https://stellar.rip/en/watch/embed/{path}"
+            path = f"tv/{title.tmdb_id}/{selected_season.season_number}/{selected_episode.episode_number}"
+        embed_url = f"https://vidcore.org/embed/{path}"
 
     if not available and not error:
         error = "Playback is currently unavailable for this title."
@@ -367,7 +367,7 @@ def watch_title(request, slug):
         "selected_season": selected_season,
         "selected_episode": selected_episode,
         "embed_url": embed_url,
-        "stellar_trial": trial,
-        "stellar_active": stellar,
+        "vidcore_trial": trial,
+        "vidcore_active": vidcore,
         "playback_error": error,
     })

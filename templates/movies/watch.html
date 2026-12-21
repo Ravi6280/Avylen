@@ -71,11 +71,11 @@
             <h2>Playback unavailable</h2>
             <p>{{ playback_error }}</p>
         </div>
-    {% elif stellar_trial %}
+    {% elif vidcore_trial %}
         <form method="post" style="margin-bottom:16px">
             {% csrf_token %}
-            <p>Player trial ? Choose an external player. Switching restarts the video. NexStream may open popups.</p>
-            <button class="btn-primary" type="submit" name="action" value="stellar">Play with Stellar</button>
+            <p>Player trial ? Choose an external player. Switching restarts the video. External players may show ads or popups. If VidCore fails to load, choose NexStream.</p>
+            <button class="btn-primary" type="submit" name="action" value="vidcore">Play with VidCore</button>
             <button class="btn-secondary" type="submit" name="action" value="play">Play with NexStream</button>
         </form>
     {% endif %}
@@ -93,7 +93,7 @@
             <div id="watch-player" class="watch-player">
                 <iframe
                     src="{{ embed_url }}"
-                    title="{% if stellar_active %}Stellar{% else %}NexStream{% endif %} player for {{ movie.title }}"
+                    title="{% if vidcore_active %}VidCore{% else %}NexStream{% endif %} player for {{ movie.title }}"
                     allow="autoplay; fullscreen; picture-in-picture"
                     allowfullscreen
                     referrerpolicy="strict-origin-when-cross-origin">
@@ -101,7 +101,7 @@
             </div>
         </div>
         <script defer src="{% static 'js/fullscreen.js' %}"></script>
-    {% elif not playback_error and not stellar_trial %}
+    {% elif not playback_error and not vidcore_trial %}
         <form method="post">
             {% csrf_token %}
             <p>Playback uses NexStream, an external player that may show ads, open popups or redirect this tab.</p>
@@ -118,7 +118,7 @@
                     {% for episode in season.episodes.all %}
                         <a
                             class="{% if selected_season.id == season.id and selected_episode.id == episode.id %}active{% endif %}"
-                            href="{% url 'watch_title' movie.slug %}?season={{ season.season_number }}&amp;episode={{ episode.episode_number }}{% if stellar_trial %}&amp;trial=stellar{% endif %}">
+                            href="{% url 'watch_title' movie.slug %}?season={{ season.season_number }}&amp;episode={{ episode.episode_number }}{% if vidcore_trial %}&amp;trial=vidcore{% endif %}">
                             Episode {{ episode.episode_number }}
                         </a>
                     {% empty %}
