@@ -16,7 +16,8 @@ from movies.artwork import attach_display_posters
 from movies.licensing import commercial_mode, licensed_for_playback
 from movies.forms import RatingForm
 from movies.guides import GUIDES
-from movies.seo import metadata
+from movies.discovery import related, weekly_lists
+from movies.seo import list_schema, metadata
 from movies.models import Episode, Genre, Title, UserRating
 from recommendations.ml_engine import (
     get_personalized_recommendations,
@@ -29,7 +30,7 @@ from recommendations.series_engine import (
 
 
 def published_genres():
-    return Genre.objects.filter(titles__is_published=True).distinct().order_by("name")
+    return Genre.objects.filter(titles__is_published=True).exclude(slug="").distinct().order_by("name")
 
 
 def christmas_picks():
@@ -125,6 +126,8 @@ def home(request):
     homepage_titles = list(holiday) + [cover for _, _, cover in shelves]
     if featured:
         homepage_titles.append(featured)
+    weekly = weekly_lists()
+    homepage_titles.extend(weekly["movie"] + weekly["series"])
     homepage_titles.extend(trending_movies)
     homepage_titles.extend(popular_series)
     homepage_titles.extend(personalized_movies)
@@ -138,6 +141,7 @@ def home(request):
         "shelves": shelves,
         "featured": featured,
         "holiday": holiday,
+        "weekly": weekly,
         "trending_movies": trending_movies,
         "popular_series": popular_series,
         "series_count": series_count,
@@ -159,10 +163,32 @@ def guide(request, key):
         raise Http404
     credits = attach_display_posters(request, list(titles.values()))
     return render(request, "movies/guide.html", {
+        "list_schema": list_schema(request, data["name"], [title for title, _ in picks]),
         "guide": data, "picks": picks, "tmdb_credits": credits,
         "seo": metadata(request, data["name"] + " | AVYLEN", data["intro"],
                         reverse("guide", args=[key]), picks[0][0].display_poster_url),
     })
+
+
+def genre_page(request, slug):
+    genre = get_object_or_404(published_genres(), slug=slug)
+    query = request.GET.get("q", "").strip()[:100]
+    titles = genre.titles.filter(is_published=True)
+    if query:
+        titles = titles.filter(title__icontains=query)
+    items = list(titles.order_by("-average_rating", "title", "pk"))
+    credits = attach_display_posters(request, items)
+    name = genre.name.title()
+    response = render(request, "movies/genre.html", {
+        "list_schema": list_schema(request, name, items) if not query else None,
+        "genre": genre, "items": items, "query": query, "tmdb_credits": credits,
+        "seo": metadata(request, f"{name} movies and TV series | AVYLEN",
+                        f"Browse {name} movies and series by rating, search for a title and explore similar picks on AVYLEN.",
+                        reverse("genre_page", args=[slug])),
+    })
+    if query:
+        response.headers["X-Robots-Tag"] = "noindex"
+    return response
 
 
 def movie_detail(request, slug):
@@ -177,14 +203,7 @@ def movie_detail(request, slug):
         print(f"AVYLEN similar-title engine: {exc}")
         similar_movies = []
 
-    if not similar_movies:
-        similar_movies = list(
-            Title.objects.filter(
-                is_published=True,
-                content_type=movie.content_type,
-                genres__in=movie.genres.all(),
-            ).exclude(pk=movie.pk).distinct()[:6]
-        )
+    similar_movies = related(movie, similar_movies or [])
 
     seasons = []
     if movie.content_type == Title.ContentType.SERIES:

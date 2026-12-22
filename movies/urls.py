@@ -6,6 +6,7 @@ from .catalogue_batch import catalogue_batch
 urlpatterns = [
     path("robots.txt", seo.robots, name="robots"),
     path("sitemap.xml", seo.sitemap, name="sitemap"),
+    path("genres/<slug:slug>/", views.genre_page, name="genre_page"),
     path("guides/<slug:key>/", views.guide, name="guide"),
     path("", views.home, name="home"),
     path("search/titles/", views.search_titles, name="search_titles"),

@@ -17,6 +17,7 @@
     <span class="eyebrow">AVYLEN &nbsp; / &nbsp; Watch guide</span>
     <h1>{{ guide.name }}</h1>
     <p>{{ guide.intro }}</p>
+    {% include "movies/share.html" %}
     {% for movie,note in picks %}
     <article>
         <a class="movie-card" href="{% url 'movie_detail' movie.slug %}">

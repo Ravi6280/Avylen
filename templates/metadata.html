@@ -8,6 +8,7 @@
 <meta property="og:url" content="{{ seo.url }}">
 <meta name="twitter:card" content="summary">
 {% if seo.image %}<meta property="og:image" content="{{ seo.image }}">{% endif %}
+{% if list_schema %}<script type="application/ld+json">{{ list_schema|safe }}</script>{% endif %}
 {% if movie %}
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"{% if movie.content_type == 'movie' %}Movie{% else %}TVSeries{% endif %}",

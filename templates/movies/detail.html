@@ -41,6 +41,7 @@
             <div class="detail-copy">
                 <span class="eyebrow"><span class="eyebrow-dot"></span> AVYLEN discovery</span>
                 <h1>{{ movie.title }}</h1>
+                {% include "movies/share.html" %}
                 <div class="meta detail-meta">
                     {% if movie.release_date %}<span>{{ movie.release_date|date:"Y" }}</span>{% endif %}
                     <span>{{ movie.get_content_type_display }}</span>
@@ -81,7 +82,7 @@
                     {% endif %}
                 </div>
                 {% if movie.genres.all %}
-                <div class="genre-list">{% for genre in movie.genres.all %}<span>{{ genre.name }}</span>{% endfor %}</div>
+                <div class="genre-list">{% for genre in movie.genres.all %}{% if genre.slug %}<a href="{% url 'genre_page' genre.slug %}"><span>{{ genre.name }}</span></a>{% else %}<span>{{ genre.name }}</span>{% endif %}{% endfor %}</div>
                 {% endif %}
             </div>
         </div>

@@ -19,3 +19,15 @@
     .guide-tile { padding:16px 20px }
     .reading article { align-items:start; grid-template-columns:26% 1fr }
 }
+
+.weekly-lists { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr)); gap:24px; margin-top:20px }
+.weekly-lists ol {list-style:none;padding:0;max-height:380px;overflow:auto}
+.weekly-lists a {display:flex;gap:14px;align-items:center;padding:10px;border-bottom:1px solid #ffffff20;color:#fff;overflow-wrap:anywhere}
+.weekly-lists a:hover,.weekly-lists a:focus-visible {background:#24242c}
+.weekly-lists strong {color:#ebc280;font-size:1.35rem}
+.weekly-lists img {border-radius:4px;object-fit:cover}
+.weekly-lists small {margin-left:auto}
+.share-links,.genre-page form {display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0 24px}
+.share-links a,.genre-page form a {color:#ebc280;text-decoration:underline;text-underline-offset:4px;padding:5px 0}
+.genre-page input {min-width:0;max-width:100%;padding:12px;border-radius:10px;background:#161821;color:white;border:1px solid #777}
+.genre-page .movie-info h2 {font-size:1rem}

@@ -1,0 +1,38 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% include "metadata.html" %}
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/guides.css' %}">
+</head>
+<body>
+<header class="navbar">
+    <a class="logo" href="/">AVYLEN<span>.</span></a>
+    <nav><a href="/#genres">All genres</a><a href="{% url 'search_movies' %}?genre={{ genre.slug|urlencode }}">More filters</a></nav>
+</header>
+<main class="content-section genre-page">
+    <span class="eyebrow">Browse by mood</span>
+    <h1>{{ genre.name|title }} movies and TV series</h1>
+    <p>{{ items|length }} title{{ items|length|pluralize }} &middot; Highest rated first</p>
+    {% include "movies/share.html" %}
+    <form method="get">
+        <input type="search" name="q" maxlength="100" value="{{ query }}" aria-label="Search within {{ genre.name }}" placeholder="Search within {{ genre.name }}">
+        <button class="btn-secondary">Search</button>
+        {% if query %}<a href="{% url 'genre_page' genre.slug %}">Clear search</a>{% endif %}
+    </form>
+    <div class="movie-grid">
+        {% for item in items %}
+        <a class="movie-card" href="{% url 'movie_detail' item.slug %}">
+            {% include "poster_card.html" with poster=item detail=False only %}
+            <div class="movie-info"><h2>{{ item.title }}</h2><small>{{ item.get_content_type_display }} {{ item.release_date|date:"Y" }}</small></div>
+        </a>
+        {% empty %}<p>No matches. Try a shorter title.</p>{% endfor %}
+    </div>
+</main>
+{% include "poster_credits.html" %}
+{% include "info_links.html" %}
+</body>
+</html>

@@ -91,6 +91,17 @@
     </section>
     {% endif %}
 
+    {% if weekly.movie or weekly.series %}
+    <section class="content-section" id="weekly">
+        <span class="eyebrow">On AVYLEN</span>
+        <h2>Trending this week</h2>
+        <p class="recommendation-subtitle">Up to 10 per list, ranked by distinct browsing sessions on title pages over the last seven days. Three sessions minimum.</p>
+        <div class="weekly-lists">
+            {% if weekly.movie %}{% include "movies/ranking.html" with label="Movies" titles=weekly.movie only %}{% endif %}
+            {% if weekly.series %}{% include "movies/ranking.html" with label="TV series" titles=weekly.series only %}{% endif %}
+        </div>
+    </section>
+    {% endif %}
     {% if shelves %}
     <section class="content-section" id="guides">
         <div class="section-heading"><div><span class="eyebrow">AVYLEN watch guides</span><h2>What kind of night is it?</h2></div></div>
@@ -131,7 +142,7 @@
 
     <section class="content-section" id="movies">
         <div class="section-heading">
-            <div><span class="eyebrow">The big screen</span><h2>Trending movies</h2><p class="recommendation-subtitle">Stories worth making time for.</p></div>
+            <div><span class="eyebrow">The big screen</span><h2>Movie picks</h2><p class="recommendation-subtitle">Stories worth making time for.</p></div>
             <span class="section-index">02 / FILM</span>
         </div>
         <div class="movie-grid">
@@ -167,7 +178,7 @@
 
     <section class="content-section" id="series">
         <div class="section-heading">
-            <div><span class="eyebrow">One more episode</span><h2>Popular series</h2><p class="recommendation-subtitle">Find a world you won't want to leave.</p></div>
+            <div><span class="eyebrow">One more episode</span><h2>Series picks</h2><p class="recommendation-subtitle">Find a world you won't want to leave.</p></div>
             <span class="section-index">04 / SERIES</span>
         </div>
         <div class="movie-grid">
@@ -188,7 +199,7 @@
             <span class="section-index">05 / GENRES</span>
         </div>
         <div class="genre-grid">
-            {% for genre in genres %}<a class="genre-card" href="{% url 'search_movies' %}?genre={{ genre.slug|urlencode }}"><span class="genre-card-mark" aria-hidden="true">✳</span><span>{{ genre.name|capfirst }}</span></a>
+            {% for genre in genres %}<a class="genre-card" href="{% url 'genre_page' genre.slug %}"><span class="genre-card-mark" aria-hidden="true">✳</span><span>{{ genre.name|capfirst }}</span></a>
             {% empty %}<p class="empty">Genres will appear here.</p>{% endfor %}
         </div>
     </section>

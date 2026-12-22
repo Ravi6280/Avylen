@@ -85,8 +85,8 @@ class MovieViewTests(TestCase):
     def test_mood_links_only_published_genres(self):
         self.unpublished.genres.create(name="Hidden", slug="hidden")
         response = self.client.get(reverse("home"))
-        self.assertContains(response, reverse("search_movies") + "?genre=action")
-        self.assertNotContains(response, "?genre=hidden")
+        self.assertContains(response, reverse("genre_page", args=["action"]))
+        self.assertNotContains(response, "/genres/hidden/")
 
     def test_mood_filters_and_keyword_search(self):
         self.unpublished.genres.add(self.genre)

@@ -1,6 +1,39 @@
 """Hand-picked viewing guides. Only published catalogue entries are displayed."""
 
 GUIDES = {
+    "one-weekend-series": {
+        "label": "One weekend",
+        "name": "Four limited series to finish in a weekend",
+        "intro": "Pick a series by the kind of tension you enjoy. These four tell a complete story in a single season.",
+        "picks": {
+            "the-queens-gambit": "Start here for the pleasure of watching a skill develop. Even if you never play chess, the faces around the board tell you who has control.",
+            "chernobyl": "Choose this for a procedural about a disaster. The most unsettling scenes turn on who can speak honestly in a crowded room.",
+            "the-night-of": "A good fit for a slow mystery. Follow the details of one night as they become competing stories in a courtroom.",
+            "when-they-see-us": "Set aside time between episodes. This account of the Central Park Five keeps returning to the families who live with the consequences of a wrongful conviction.",
+        },
+    },
+    "family-movie-night": {
+        "label": "Family night",
+        "name": "Family movie night, from slapstick to a good cry",
+        "intro": "Choosing for a room full of people? Start with what you want everyone to be talking about when the credits roll.",
+        "picks": {
+            "home-alone": "For a loud crowd, try predicting which household object Kevin will reach for next. The long setup makes the final stretch especially satisfying.",
+            "ratatouille": "Watch before dinner if you have a kitchen nearby. A tiny chef turns the question of who belongs in a restaurant into an argument about taste.",
+            "frozen": "For a singalong, follow the sisters. The songs make room for two very different ideas of what it means to protect someone.",
+            "coco": "Save this for a quieter evening. A family photograph and a half-remembered tune become clues to a story nobody has told in full.",
+        },
+    },
+    "reality-bending-films": {
+        "label": "Double features",
+        "name": "Movies like Inception for a mind-bending double feature",
+        "intro": "Choose a companion film for Inception by deciding which question stayed with you after the spinning top.",
+        "picks": {
+            "inception": "Use the first film as a listening exercise. Notice how the score marks time when several dreams compete for your attention.",
+            "the-matrix": "If the rules of the dream interested you most, move to a world where learning the rules changes how a fight can end.",
+            "the-truman-show": "For a gentler second half, watch a man notice tiny mistakes in a familiar town. Here the audience is part of the puzzle.",
+            "interstellar": "If you kept thinking about the children waiting at home, choose this one. A few minutes in one place can cost a family years elsewhere.",
+        },
+    },
     "science-fiction": {
         "name": "Science fiction with a human heart",
         "label": "Science fiction",

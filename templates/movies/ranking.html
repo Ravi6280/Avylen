@@ -1,0 +1,12 @@
+<div>
+    <h3>{{ label }}</h3>
+    <ol>
+    {% for title in titles %}
+        <li><a href="{% url 'movie_detail' title.slug %}">
+            <strong>{{ forloop.counter|stringformat:"02d" }}</strong>
+            {% if title.display_poster_url %}<img loading="lazy" alt="" width="40" height="60" src="{{ title.display_poster_url }}">{% endif %}
+            <span>{{ title.title }}</span><small>{{ title.release_date|date:"Y" }}</small>
+        </a></li>
+    {% endfor %}
+    </ol>
+</div>
