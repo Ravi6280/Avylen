@@ -1,0 +1,12 @@
+{% extends "info.html" %}
+{% block text %}
+<p>These terms apply when you browse AVYLEN, use recommendations or manage your watchlist. If you disagree, please stop using the service.</p>
+<h2>Using your account</h2>
+<p>Keep your credentials private. Use only accounts you control. Do not disrupt the service, bypass access controls or collect other users&#39; information without permission.</p>
+<h2>Movies, series and artwork</h2>
+<p>Listings and recommendations are for personal discovery. Availability and metadata can change. A listing or player link grants no permission to copy, download, redistribute or sell a work. Only access content you are authorized to use.</p>
+<h2>External players</h2>
+<p>Third-party sites apply their own terms and privacy practices. They may show ads or open new tabs. Avoid unexpected downloads or requests for payment details. <a href="{% url 'contact' %}">Report a broken or suspicious link</a> with the title and page address.</p>
+<h2>Questions and rights</h2>
+<p>Read our <a href="{% url 'privacy' %}">privacy policy</a> or see how to <a href="{% url 'copyright' %}">report a copyright concern</a>.</p>
+{% endblock %}

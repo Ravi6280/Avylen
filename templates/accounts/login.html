@@ -32,7 +32,8 @@
         </form>
         <p class="auth-switch">New to AVYLEN? <a href="{% url 'register' %}">Create an account</a></p>
         <p class="auth-legal">Your watchlist and recommendations are waiting.</p>
-    </section>
+    {% include "info_links.html" %}
+</section>
 </main>
 </body>
 </html>

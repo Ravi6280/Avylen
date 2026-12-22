@@ -35,7 +35,8 @@
             <button type="submit">Create my account <span aria-hidden="true">→</span></button>
         </form>
         <p class="auth-switch">Already registered? <a href="{% url 'login' %}">Log in</a></p>
-    </section>
+    {% include "info_links.html" %}
+</section>
 </main>
 </body>
 </html>

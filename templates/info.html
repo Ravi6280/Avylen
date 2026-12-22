@@ -1,0 +1,29 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ heading }} | AVYLEN</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        .info { max-width: 46rem; margin: auto; padding: 2rem 5% 4rem; box-sizing: content-box; overflow-wrap: anywhere; }
+        .info header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; border-bottom:1px solid var(--border); }
+        .info h1 { font:800 clamp(2rem,6vw,3rem)/1.15 Manrope,sans-serif; margin:2rem 0 1rem; }
+        .info h2 { font-size:1.22rem; margin:1.8rem 0 .5rem; }
+        .info p, .info li { color:#c7cad3; line-height:1.7; margin-bottom:.7rem; }
+        .info ol { padding-left:1.5rem; list-style:decimal; }
+        .info a { color:var(--gold); text-decoration:underline; text-underline-offset:4px; }
+        .info header a { text-decoration:none; }
+    </style>
+</head>
+<body>
+<main class="info">
+    <header><a class="logo" href="{% url 'home' %}">AVYLEN<span>.</span></a>
+        {% include "info_links.html" %}
+    </header>
+    <h1>{{ heading }}</h1>
+    {% block text %}{% endblock %}
+</main>
+</body>
+</html>

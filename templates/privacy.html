@@ -1,0 +1,23 @@
+{% extends "info.html" %}
+{% block text %}
+<p>AVYLEN uses information to manage your account, remember your choices and recommend movies and series.</p>
+<h2>Accounts and preferences</h2>
+<p>Registration requires a username, email address and password. Django stores a password hash. Your ratings and watchlist are linked to your account. We use cookies for sign-in and to protect form submissions.</p>
+<h2>Visit analytics</h2>
+<p>When analytics are enabled, a random session cookie (avylen_visit) helps us count visits. Events can include the time, device category, page type, genre, title, season, episode, selected player and whether a search returned results. A play click does not tell us how long you watched.</p>
+<p>Analytics events exclude raw search text, IP addresses and account IDs. Hosting and network services may separately log requests, including URLs and IP addresses. Dashboard access is restricted to staff and authorized accounts.</p>
+<h2>Your browser settings</h2>
+<p>Turning analytics off removes the visit cookie and sets an opt-out cookie for up to one year in this browser. Clearing cookies resets that choice. We also honor Do Not Track and Global Privacy Control signals for these events. Changing this setting returns you to the homepage.</p>
+<form method="post" action="{% url 'analytics_preferences' %}">
+    {% csrf_token %}
+    {% if request.COOKIES.avylen_optout == "1" %}
+    <button class="btn-secondary" name="tracking" value="on">Allow analytics</button>
+    {% else %}
+    <button class="btn-secondary" name="tracking" value="off">Turn off analytics</button>
+    {% endif %}
+</form>
+<h2>External services</h2>
+<p>Render hosts the site and Neon stores site data. Your browser may request fonts from Google, images from TMDB and video from external players such as NexStream or VidCore. These services may receive your IP address and browser details. Players may display ads or set their own cookies. Our analytics preference only controls AVYLEN analytics.</p>
+<h2>Existing records and requests</h2>
+<p>Closing the browser or opting out does not erase stored events or account records. To ask about retention, access, correction or deletion, <a href="{% url 'contact' %}">contact AVYLEN</a>. Include your username if relevant. Never send your password.</p>
+{% endblock %}

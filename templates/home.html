@@ -196,7 +196,7 @@
 
 <footer class="site-footer">
     <div class="footer-brand"><a href="/" class="logo">AVYLEN<span>.</span></a><p>Discover something worth watching.</p></div>
-    <div class="footer-meta"><details style="max-width:30rem;text-align:left">
+    <div class="footer-meta">{% include "info_links.html" %}<details style="max-width:30rem;text-align:left">
         <summary style="cursor:pointer">Analytics preferences</summary>
         <p>AVYLEN uses a random session cookie to count visits, device types, searches, title views and play clicks. The dashboard does not store search text or IP addresses. This choice applies to this browser and does not control external players.</p>
         <form method="post" action="{% url 'analytics_preferences' %}">

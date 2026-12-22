@@ -130,6 +130,7 @@
     {% endif %}
 
     <a class="watch-back" href="{% url 'movie_detail' movie.slug %}">← Back to {{ movie.title }}</a>
+{% include "info_links.html" %}
 </main>
 </body>
 </html>

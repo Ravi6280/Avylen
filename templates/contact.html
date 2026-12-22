@@ -1,0 +1,10 @@
+{% extends "info.html" %}
+{% block text %}
+<p>Email <a href="mailto:{{ email }}">{{ email }}</a> for support, privacy requests, rights inquiries or partnerships.</p>
+<h2>Report a problem</h2>
+<p>Include the page address, title, device and browser, and what happened. For a playback issue, add the player name and episode number if available.</p>
+<h2>Privacy and account help</h2>
+<p>Use the subject "Privacy request" and explain what you need. Leave out passwords, verification codes and payment details. You can also <a href="{% url 'privacy' %}">change analytics preferences</a> directly.</p>
+<h2>Copyright and licensing</h2>
+<p>Follow our <a href="{% url 'copyright' %}">copyright reporting instructions</a> for removal requests. For licensing proposals, include the titles, available territories and rights offered.</p>
+{% endblock %}
