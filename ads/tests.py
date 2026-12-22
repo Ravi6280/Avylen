@@ -3,6 +3,7 @@ from datetime import timedelta
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Permission
 from django.core.exceptions import ValidationError
 from django.test import Client, TestCase, override_settings
 from django.utils import timezone
@@ -115,3 +116,68 @@ class CampaignTests(TestCase):
         self.assertContains(self.client.get("/admin/ads/campaign/"), "Performance report")
         self.assertEqual(self.client.get("/admin/ads/payment/add/").status_code, 200)
         self.assertNotContains(self.client.get("/"), "ads/measure.js")
+
+    def manager(self, *rights):
+        user = get_user_model().objects.create(username="campaign_manager")
+        user.user_permissions.add(*Permission.objects.filter(
+            content_type__app_label="ads", codename__in=rights))
+        self.client.force_login(user)
+        return user
+
+    def payload(self, action):
+        return dict(partner="Studio", headline="Try it", destination="https://example.org/test",
+                    placement=Campaign.Placement.DETAIL, kind="affiliate",
+                    starts=self.item.starts, ends=self.item.ends, action=action)
+
+    def test_private_preview_no_side_effects(self):
+        self.manager("view_campaign", "view_payment", "add_campaign")
+        response = self.client.post("/campaigns/new/", self.payload("preview"))
+        self.assertContains(response, "Private preview")
+        self.assertNotContains(response, "ads/measure.js")
+        self.assertNotContains(response, 'href="https://example.org/test"')
+        self.assertIn("no-store", response.headers["Cache-Control"])
+        self.assertEqual(Campaign.objects.count(), 1)
+        self.assertFalse(Interaction.objects.exists())
+
+    @override_settings(ADS_ENABLED=False, COMMERCIAL_MODE=False)
+    def test_nonstaff_manager(self):
+        self.manager("view_campaign", "view_payment", "add_campaign", "change_campaign")
+        self.assertContains(self.client.get("/accounts/profile/"), 'href="/campaigns/"')
+        self.assertEqual(self.client.get("/admin/").status_code, 302)
+        report = self.client.get("/campaigns/")
+        self.assertContains(report, "Delivery off")
+        self.assertContains(report, "<meter")
+        self.assertNotContains(report, "/admin/")
+        self.assertRedirects(self.client.post("/campaigns/new/", self.payload("save")), "/campaigns/")
+        item = Campaign.objects.get(partner="Studio")
+        self.assertFalse(item.enabled)
+        path = f"/campaigns/{item.pk}/"
+        data = self.payload("save")
+        data.update(headline="Updated", enabled="on")
+        self.assertRedirects(self.client.post(path, data), "/campaigns/")
+        item.refresh_from_db()
+        self.assertEqual(item.headline, "Updated")
+        self.assertNotContains(self.client.get("/"), self.item.destination)
+
+    def test_no_implicit_access(self):
+        self.manager()
+        self.assertNotContains(self.client.get("/accounts/profile/"), 'href="/campaigns/"')
+        for path in ("/campaigns/", "/campaigns/new/", f"/campaigns/{self.item.pk}/"):
+            self.assertEqual(self.client.get(path).status_code, 403)
+        self.assertEqual(self.client.post("/campaigns/new/", self.payload("save")).status_code, 403)
+
+    def test_view_only(self):
+        self.manager("view_campaign", "view_payment")
+        self.assertEqual(self.client.get("/campaigns/").status_code, 200)
+        for path in ("/campaigns/new/", f"/campaigns/{self.item.pk}/"):
+            self.assertEqual(self.client.post(path, self.payload("save")).status_code, 403)
+
+    def test_historical_details_protected(self):
+        self.manager("view_campaign", "view_payment", "change_campaign")
+        Payment.objects.create(campaign=self.item, received=self.today, amount_inr=5, reference="sample")
+        self.assertContains(self.client.get("/campaigns/"), "sample")
+        self.assertRedirects(self.client.post(f"/campaigns/{self.item.pk}/", self.payload("save")),
+                             "/campaigns/")
+        self.item.refresh_from_db()
+        self.assertEqual(self.item.partner, "Example")
+        self.assertFalse(self.item.enabled)

@@ -1,0 +1,16 @@
+{% extends "ads/base.html" %}
+{% block content %}
+<h1>{% if editing %}Edit campaign{% else %}New campaign{% endif %}</h1>
+{% if preview %}
+<h2>Private preview</h2>
+<p>Links and tracking are disabled in previews.</p>
+{% include "ads/banner.html" with item=preview private_preview=True only %}
+{% endif %}
+<p>Preview before saving. Only one campaign can be enabled per placement. After activity or payment, only dates and delivery settings can change.</p>
+<form method="post">
+{% csrf_token %}
+{{ form.as_p }}
+<button name="action" value="preview">Preview without saving</button>
+<button name="action" value="save">Save campaign</button>
+</form>
+{% endblock %}

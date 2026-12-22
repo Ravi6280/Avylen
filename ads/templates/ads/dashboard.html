@@ -1,4 +1,5 @@
-{% extends "admin/base_site.html" %}
+{% extends "ads/base.html" %}
+{% load l10n %}
 {% block title %}Campaigns | AVYLEN{% endblock %}
 {% block content %}
 <style>
@@ -17,17 +18,23 @@
 <div class="metric">Viewable impressions<strong>{{ impressions }}</strong></div>
 <div class="metric">Clicks<strong>{{ clicks }}</strong></div>
 </div>
-<p><a href="{% url 'admin:ads_campaign_changelist' %}">Manage campaigns</a> ·
-<a href="{% url 'admin:ads_payment_changelist' %}">Payment records</a></p>
+{% if perms.ads.add_campaign %}<p><a href="{% url 'campaign_new' %}">New campaign</a></p>{% endif %}
+{% if user.is_staff %}<a href="{% url 'admin:ads_payment_changelist' %}">Payment records</a>{% endif %}
+<p>Each bar compares a campaign with the highest value in its column.</p>
 <div style="overflow-x:auto">
 <table><thead><tr><th>Partner</th><th>Placement</th><th>Delivery</th><th>Impressions</th><th>Clicks</th><th>Received</th></tr></thead>
 <tbody>{% for row in rows %}
-<tr><td><a href="{% url 'admin:ads_campaign_change' row.pk %}">{{ row.partner }}</a><br>{{ row.headline }}</td>
+<tr><td>{% if perms.ads.change_campaign %}<a href="{% url 'campaign_edit' row.pk %}">{{ row.partner }} / Edit</a>{% else %}{{ row.partner }}{% endif %}<br>{{ row.headline }}</td>
 <td>{{ row.get_placement_display }}<br>{{ row.get_kind_display }}</td>
 <td>{% if row.running %}Live{% elif row.enabled %}On hold{% else %}Disabled{% endif %}<br>{{ row.starts|date:"d M Y" }} – {{ row.ends|date:"d M Y" }}</td>
-<td>{{ row.impressions }}</td><td>{{ row.clicks }}</td><td>₹{{ row.revenue|floatformat:2 }}</td></tr>
-{% empty %}<tr><td colspan="6">No campaigns yet. Add a sponsor or affiliate link in Manage campaigns.</td></tr>{% endfor %}</tbody></table>
+<td>{{ row.impressions }}<meter aria-label="impressions" min="0" max="{{ peak_views|unlocalize }}" value="{{ row.impressions|unlocalize }}"></meter></td><td>{{ row.clicks }}<meter aria-label="clicks" min="0" max="{{ peak_clicks|unlocalize }}" value="{{ row.clicks|unlocalize }}"></meter></td><td>₹{{ row.revenue|floatformat:2 }}<meter aria-label="revenue" min="0" max="{{ peak_revenue|unlocalize }}" value="{{ row.revenue|unlocalize }}"></meter></td></tr>
+{% empty %}<tr><td colspan="6">No campaigns yet. </td></tr>{% endfor %}</tbody></table>
 </div>
 <p>Impressions require at least half the banner in view for one continuous second. Clicks can occur sooner. Payments are entered manually.</p>
+<h2>Latest payments</h2>
+<p>Up to 25 most recent receipts. Totals above include all payments.</p>
+{% for receipt in payments %}
+<p>{{ receipt.received|date:"d M Y" }} / {{ receipt.campaign.partner }} / {{ receipt.reference }} / INR {{ receipt.amount_inr|floatformat:2 }}</p>
+{% empty %}<p>No payments recorded.</p>{% endfor %}
 </section>
 {% endblock %}

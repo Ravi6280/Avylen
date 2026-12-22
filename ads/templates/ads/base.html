@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>{% block title %}Campaign editor | AVYLEN{% endblock %}</title>
+<style>
+:root {color-scheme:dark;--darkened-bg:#191c24}
+body {background:#090b10;color:#f7f6f3;font:16px/1.55 system-ui;margin:0}
+main {max-width:1080px;margin:auto;padding:24px 5% 64px}
+nav {display:flex;gap:20px;flex-wrap:wrap;border-bottom:1px solid #303441;padding-bottom:18px}
+a {color:#ebc280;text-underline-offset:4px}
+th,td {text-align:left;padding:12px 8px;border-bottom:1px solid #303441}
+form {max-width:640px}
+input:not([type=checkbox]),select {display:block;width:100%;padding:10px;box-sizing:border-box;background:#191c24;border:1px solid #626675;border-radius:8px;font:inherit}
+button {padding:12px 18px;border:0;border-radius:8px;cursor:pointer;font-weight:bold;margin:4px;background:#333847;color:white}
+button[value=save] {background:#ebc280;color:#16120c}
+.errorlist {color:#ffa29b}
+meter {display:block;width:96px;accent-color:#ebc280}
+</style>
+</head>
+<body><main>
+<nav><a href="{% url 'profile' %}">AVYLEN / Profile</a>
+<a href="{% url 'campaign_dashboard' %}">Campaigns</a>
+{% if perms.insights.view_event or user.is_staff %}<a href="{% url 'analytics' %}">Analytics</a>{% endif %}</nav>
+{% block content %}{% endblock %}
+</main></body>
+</html>

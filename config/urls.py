@@ -15,6 +15,8 @@ def health(request):
 
 urlpatterns = [
     path("campaigns/", campaign_views.dashboard, name="campaign_dashboard"),
+    path("campaigns/new/", campaign_views.editor, name="campaign_new"),
+    path("campaigns/<int:pk>/", campaign_views.editor, name="campaign_edit"),
     path("campaigns/event/", campaign_views.track, name="campaign_track"),
     path("analytics/", dashboard, name="analytics"),
     path("analytics/preferences/", preferences, name="analytics_preferences"),
