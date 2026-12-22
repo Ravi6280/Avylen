@@ -12,6 +12,7 @@ from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
+from movies.licensing import commercial_mode
 from movies.models import ArtworkAsset, Title
 
 
@@ -66,8 +67,8 @@ class Command(BaseCommand):
         occupied = set(ArtworkAsset.objects.filter(asset_type="poster")
                        .values_list("title_id", flat=True))
         personal = options["personal"]
-        if personal and (not settings.DEBUG or settings.ADS_ENABLED or options["title_id"]):
-            raise CommandError("Personal index requires the full catalogue, DEBUG and no live ads.")
+        if personal and (not settings.DEBUG or commercial_mode() or options["title_id"]):
+            raise CommandError("Personal index requires the full catalogue, DEBUG and non-commercial mode without ads.")
         index = {}
         counts = Counter()
         with requests.Session() as session:

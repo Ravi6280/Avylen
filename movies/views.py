@@ -13,6 +13,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST, require_http_methods
 
 from movies.artwork import attach_display_posters
+from movies.licensing import commercial_mode, licensed_for_playback
 from movies.forms import RatingForm
 from movies.guides import GUIDES
 from movies.seo import metadata
@@ -305,6 +306,8 @@ def search_movies(request):
 
 def _playback_available(title):
     allowed = settings.NEXSTREAM_ALLOWED_SLUGS
+    if commercial_mode() and (title.slug not in allowed or not licensed_for_playback(title)):
+        return False
     return bool(
         title.tmdb_id and settings.NEXSTREAM_ENABLED and settings.NEXSTREAM_API_KEY.strip()
         and (not settings.IS_PRODUCTION or title.slug in allowed)
@@ -319,7 +322,7 @@ def watch_title(request, slug):
 
     available = _playback_available(title)
     action = request.POST.get("action") if request.method == "POST" else None
-    trial = available and request.GET.get("trial") == "vidcore"
+    trial = available and not commercial_mode() and request.GET.get("trial") == "vidcore"
     vidcore = trial and action == "vidcore"
     start = available and action == "play"
     api_key = settings.NEXSTREAM_API_KEY.strip()

@@ -5,6 +5,7 @@ from urllib.parse import urlsplit
 
 from django.conf import settings
 
+from movies.licensing import commercial_mode
 from movies.models import ArtworkAsset
 
 
@@ -12,14 +13,14 @@ def attach_display_posters(request, titles):
     """Keep attributed TMDB display separate from reviewed artwork."""
     titles = attach_approved_artwork(titles)
     index = {}
-    if not settings.ADS_ENABLED and settings.TMDB_NONCOMMERCIAL_POSTERS:
+    if not commercial_mode() and settings.TMDB_NONCOMMERCIAL_POSTERS:
         try:
             data = json.loads(settings.TMDB_NONCOMMERCIAL_POSTERS)
             if isinstance(data, dict):
                 index = data
         except ValueError:
             pass
-    elif (settings.DEBUG and not settings.ADS_ENABLED
+    elif (settings.DEBUG and not commercial_mode()
             and request.META.get("REMOTE_ADDR") in {"127.0.0.1", "::1"}
             and urlsplit("//" + request.get_host()).hostname in {"localhost", "127.0.0.1", "::1"}):
         try:
@@ -45,6 +46,12 @@ def _get_asset_url(asset):
     Prefer a locally stored image.
     Fall back to its verified external URL.
     """
+    if commercial_mode():
+        # Current cards cannot display asset-specific attribution.
+        if asset.attribution_text.strip() or not all(
+            value.strip() for value in (asset.licence_name, asset.licence_url, asset.source_url)
+        ):
+            return None
     if asset.image_file:
         try:
             return asset.image_file.url

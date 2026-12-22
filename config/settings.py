@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 from django.core.exceptions import ImproperlyConfigured
 from pathlib import Path
+import json
 import os
 from dotenv import load_dotenv
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -216,6 +217,18 @@ AVYLEN_RECOMMENDATION_ALPHA = 0.9
 # AVYLEN advertising configuration.
 # Real advertisements remain disabled during development.
 ADS_ENABLED = False
+# Enable before adding sponsorships, affiliate links or other revenue sources.
+_mode = os.getenv("COMMERCIAL_MODE", "false").strip().lower()
+if _mode not in {"true", "false", "1", "0", "yes", "no", "on", "off"}:
+    raise ImproperlyConfigured("Invalid COMMERCIAL_MODE flag.")
+COMMERCIAL_MODE = _mode in {"true", "1", "yes", "on"}
+try:
+    COMMERCIAL_PLAYBACK_RIGHTS = json.loads(os.getenv("COMMERCIAL_PLAYBACK_RIGHTS", "{}"))
+except ValueError:
+    raise ImproperlyConfigured("Invalid commercial playback rights JSON.") from None
+if not isinstance(COMMERCIAL_PLAYBACK_RIGHTS, dict):
+    raise ImproperlyConfigured("Commercial playback rights must be a JSON object.")
+
 PUBLIC_CONTACT_EMAIL = os.getenv("PUBLIC_CONTACT_EMAIL", "beastravi8@gmail.com")
 
 # An explicit, non-commercial deployment may supply TMDB paths without an API key.
