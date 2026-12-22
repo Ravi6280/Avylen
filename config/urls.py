@@ -5,6 +5,7 @@ from django.http import HttpResponse
 from django.urls import path, include
 from django.views.generic import TemplateView
 
+from ads import views as campaign_views
 from insights.views import dashboard, preferences
 
 
@@ -13,6 +14,8 @@ def health(request):
 
 
 urlpatterns = [
+    path("campaigns/", campaign_views.dashboard, name="campaign_dashboard"),
+    path("campaigns/event/", campaign_views.track, name="campaign_track"),
     path("analytics/", dashboard, name="analytics"),
     path("analytics/preferences/", preferences, name="analytics_preferences"),
     path("health/", health, name="health"),

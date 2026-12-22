@@ -6,6 +6,8 @@
 <h2>Visit analytics</h2>
 <p>When analytics are enabled, a random session cookie (avylen_visit) helps us count visits. Events can include the time, device category, page type, genre, title, season, episode, selected player and whether a search returned results. A play click does not tell us how long you watched.</p>
 <p>Analytics events exclude raw search text, IP addresses and account IDs. Hosting and network services may separately log requests, including URLs and IP addresses. Dashboard access is restricted to staff and authorized accounts.</p>
+<h2>Sponsored and affiliate links</h2>
+<p>When campaigns and analytics are enabled, we count banner views and clicks using a random ID for each display. A view counts when at least half the banner stays visible for one second. We store the display ID, campaign, event type and time. The browser preference below also controls these counts. Following a link takes you to a partner site with its own privacy practices.</p>
 <h2>Your browser settings</h2>
 <p>Turning analytics off removes the visit cookie and sets an opt-out cookie for up to one year in this browser. Clearing cookies resets that choice. We also honor Do Not Track and Global Privacy Control signals for these events. Changing this setting returns you to the homepage.</p>
 <form method="post" action="{% url 'analytics_preferences' %}">

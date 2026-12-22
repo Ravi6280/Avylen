@@ -1,0 +1,33 @@
+{% extends "admin/base_site.html" %}
+{% block title %}Campaigns | AVYLEN{% endblock %}
+{% block content %}
+<style>
+#campaigns {max-width:1080px;margin:auto}
+#campaigns .metrics {display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px;margin:20px 0}
+#campaigns .metric {padding:20px;background:var(--darkened-bg);border-radius:12px}
+#campaigns strong {display:block;font-size:1.6rem;margin-top:8px}
+#campaigns table {width:100%}
+#campaigns td {padding:14px 8px;overflow-wrap:anywhere}
+</style>
+<section id="campaigns">
+<h1>Campaigns</h1>
+<p>{% if live %}Delivery enabled{% else %}Delivery off · No live ads or tracking{% endif %} · All-time totals · Dates in India time</p>
+<div class="metrics">
+<div class="metric">Payments received<strong>₹{{ total|floatformat:2 }}</strong></div>
+<div class="metric">Viewable impressions<strong>{{ impressions }}</strong></div>
+<div class="metric">Clicks<strong>{{ clicks }}</strong></div>
+</div>
+<p><a href="{% url 'admin:ads_campaign_changelist' %}">Manage campaigns</a> ·
+<a href="{% url 'admin:ads_payment_changelist' %}">Payment records</a></p>
+<div style="overflow-x:auto">
+<table><thead><tr><th>Partner</th><th>Placement</th><th>Delivery</th><th>Impressions</th><th>Clicks</th><th>Received</th></tr></thead>
+<tbody>{% for row in rows %}
+<tr><td><a href="{% url 'admin:ads_campaign_change' row.pk %}">{{ row.partner }}</a><br>{{ row.headline }}</td>
+<td>{{ row.get_placement_display }}<br>{{ row.get_kind_display }}</td>
+<td>{% if row.running %}Live{% elif row.enabled %}On hold{% else %}Disabled{% endif %}<br>{{ row.starts|date:"d M Y" }} – {{ row.ends|date:"d M Y" }}</td>
+<td>{{ row.impressions }}</td><td>{{ row.clicks }}</td><td>₹{{ row.revenue|floatformat:2 }}</td></tr>
+{% empty %}<tr><td colspan="6">No campaigns yet. Add a sponsor or affiliate link in Manage campaigns.</td></tr>{% endfor %}</tbody></table>
+</div>
+<p>Impressions require at least half the banner in view for one continuous second. Clicks can occur sooner. Payments are entered manually.</p>
+</section>
+{% endblock %}
