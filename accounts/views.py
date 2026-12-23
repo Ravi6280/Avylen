@@ -1,6 +1,7 @@
 
 from django.shortcuts import render, redirect
 from django.contrib.auth import login
+from django.views.decorators.cache import never_cache
 from django.contrib.auth.decorators import login_required
 from .forms import RegisterForm
 
@@ -24,6 +25,7 @@ def register(request):
     })
 
 
+@never_cache
 @login_required
 def profile(request):
     return render(request, "accounts/profile.html")

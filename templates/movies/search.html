@@ -26,7 +26,7 @@
     <div class="search-intro"><span class="eyebrow"><span class="eyebrow-dot"></span> Find your next favourite</span><h1>What are you<br><em>in the mood for?</em></h1><p class="recommendation-subtitle">Search across the AVYLEN movie and series catalogue.</p></div>
     <form action="{% url 'search_movies' %}" method="GET" class="search-form search-page-form" role="search">
         <label class="sr-only" for="catalogue-query">Search movies and series</label>
-        <input id="catalogue-query" type="search" name="q" value="{{ query }}" placeholder="Try a title, a story, a genre...">
+        <input id="catalogue-query" maxlength="200" type="search" name="q" value="{{ query }}" placeholder="Try a title, a story, a genre...">
         <label class="sr-only" for="catalogue-genre">Genre</label>
         <select id="catalogue-genre" name="genre">
             <option value="">All genres</option>
@@ -44,7 +44,7 @@
     </form>
     {% ad_slot "search_top_banner" %}
     <div class="search-results-heading">
-        <div><span class="eyebrow">{{ results|length }} title{{ results|length|pluralize }}</span><h2>{% if selected_genre %}{{ selected_genre.name|capfirst }}{% if query %} · "{{ query }}"{% endif %}{% elif query %}Results for "{{ query }}"{% else %}Explore all titles{% endif %}</h2></div>
+        <div><span class="eyebrow">{{ page.paginator.count }} title{{ page.paginator.count|pluralize }}</span><h2>{% if selected_genre %}{{ selected_genre.name|capfirst }}{% if query %} · "{{ query }}"{% endif %}{% elif query %}Results for "{{ query }}"{% else %}Explore all titles{% endif %}</h2></div>
         <span class="section-index">{% if content_type == "movie" %}MOVIES{% elif content_type == "series" %}SERIES{% else %}ALL CONTENT{% endif %}</span>
     </div>
     <div class="movie-grid">
@@ -57,6 +57,7 @@
         <div class="empty-state"><span class="empty-state-mark">⌕</span><h3>No titles found</h3><p>Try a different title or broaden your content filter.</p><a href="{% url 'search_movies' %}" class="btn-secondary">Clear search</a></div>
         {% endfor %}
     </div>
+    {% include "movies/pager.html" %}
     {% ad_slot "search_results_footer" %}
 </section>
 </main>

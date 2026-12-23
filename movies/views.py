@@ -3,7 +3,10 @@ from urllib.parse import urlencode
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.db.models import Prefetch, Q
+from django.core.paginator import Paginator
+from django.db.models import Count, Prefetch, Q, Window
+from django.middleware.http import ConditionalGetMiddleware
+from django.utils.decorators import decorator_from_middleware
 from django.http import Http404, JsonResponse
 from django.utils.text import Truncator
 from django.urls import reverse
@@ -55,19 +58,14 @@ def home(request):
         is_published=True, is_featured=True
     ).first()
 
-    trending_movies = Title.objects.filter(
-        is_published=True, content_type=Title.ContentType.MOVIE
-    ).order_by("-average_rating")[:12]
-
-    popular_series = Title.objects.filter(
-        is_published=True, content_type=Title.ContentType.SERIES
-    ).order_by("-average_rating")[:12]
-
-    # Do not generate a recommendation section from a tiny catalogue.
-    series_count = Title.objects.filter(
-        is_published=True,
-        content_type=Title.ContentType.SERIES,
-    ).count()
+    cards = Title.objects.filter(is_published=True).only(
+        "title", "content_type", "tmdb_id", "slug", "average_rating", "release_date"
+    ).order_by("-average_rating", "pk")
+    trending_movies = list(cards.filter(content_type=Title.ContentType.MOVIE)[:12])
+    popular_series = list(cards.filter(content_type=Title.ContentType.SERIES).annotate(
+        total_series=Window(expression=Count("pk"))
+    )[:12])
+    series_count = popular_series[0].total_series if popular_series else 0
 
     genres = published_genres()
     personalized_movies = []
@@ -178,29 +176,43 @@ def guide(request, key):
     })
 
 
+def catalogue_page(request, queryset):
+    # A stable final key prevents tied ratings from reshuffling between pages.
+    cards = queryset.only("title", "content_type", "tmdb_id", "slug", "release_date",
+                          "average_rating").order_by("-average_rating", "title", "pk")
+    return Paginator(cards, 36).get_page(request.GET.get("page"))
+
+
 def genre_page(request, slug):
     genre = get_object_or_404(published_genres(), slug=slug)
     query = request.GET.get("q", "").strip()[:100]
     titles = genre.titles.filter(is_published=True)
     if query:
         titles = titles.filter(title__icontains=query)
-    items = list(titles.order_by("-average_rating", "title", "pk"))
+    page = catalogue_page(request, titles)
+    items = list(page)
+    path = reverse("genre_page", args=[slug])
+    suffix = ""
+    if page.number > 1 and not query:
+        path += f"?page={page.number}"
+        suffix = f" - Page {page.number}"
     credits = attach_display_posters(request, items)
     name = genre.name.title()
     response = render(request, "movies/genre.html", {
         "list_schema": list_schema(request, name, items) if not query else None,
-        "genre": genre, "items": items, "query": query, "tmdb_credits": credits,
-        "seo": metadata(request, f"{name} movies and TV series | AVYLEN",
+        "genre": genre, "page": page, "items": items, "query": query, "tmdb_credits": credits,
+        "seo": metadata(request, f"{name} movies and TV series{suffix} | AVYLEN",
                         f"Browse {name} movies and series by rating, search for a title and explore similar picks on AVYLEN.",
-                        reverse("genre_page", args=[slug])),
+                        path),
     })
     if query:
         response.headers["X-Robots-Tag"] = "noindex"
     return response
 
 
+@never_cache
 def movie_detail(request, slug):
-    movie = get_object_or_404(Title, slug=slug, is_published=True)
+    movie = get_object_or_404(Title.objects.prefetch_related("genres"), slug=slug, is_published=True)
 
     try:
         if movie.content_type == Title.ContentType.SERIES:
@@ -277,6 +289,7 @@ def rate_title(request, slug):
 
 
 @require_http_methods(["GET"])
+@decorator_from_middleware(ConditionalGetMiddleware)
 def search_titles(request):
     """Send a small published-title index once, keeping keystrokes local."""
     titles = Title.objects.filter(is_published=True)
@@ -297,7 +310,7 @@ def search_titles(request):
 
 
 def search_movies(request):
-    query = request.GET.get("q", "").strip()
+    query = request.GET.get("q", "").strip()[:200]
     content_type = request.GET.get("type", "")
     genre_slug = request.GET.get("genre", "").strip()
     genres = list(published_genres())
@@ -314,7 +327,8 @@ def search_movies(request):
     if content_type in ["movie", "series"]:
         results = results.filter(content_type=content_type)
 
-    results = list(results.order_by("-average_rating"))
+    page = catalogue_page(request, results)
+    results = list(page)
     request.insight = {
         "searched": bool(query),
         "empty": bool(query) and not results,
@@ -323,7 +337,7 @@ def search_movies(request):
     personal = attach_display_posters(request, results)
     return render(request, "movies/search.html", {
         "tmdb_credits": personal,
-        "results": results,
+        "page": page, "results": results,
         "genres": genres,
         "selected_genre": selected_genre,
         "query": query,

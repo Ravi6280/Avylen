@@ -1,0 +1,7 @@
+{% if page.has_other_pages %}
+<nav class="catalogue-pages" aria-label="Catalogue pages">
+    {% if page.has_previous %}<a rel="prev" href="{% querystring page=page.previous_page_number %}">&larr; Previous</a>{% endif %}
+    <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+    {% if page.has_next %}<a rel="next" href="{% querystring page=page.next_page_number %}">Next &rarr;</a>{% endif %}
+</nav>
+{% endif %}

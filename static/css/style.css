@@ -1321,3 +1321,18 @@ nav a, .profile, .nav-logout-button { font-size: 12px; letter-spacing: .025em; }
     .library-tools select {flex:1 1 42%}
     .library-remove {width:100%}
 }
+
+.catalogue-pages {display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;margin:32px auto}
+.catalogue-pages a {display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:1px solid #ffffff35;border-radius:10px;color:var(--gold-light)}
+.catalogue-pages a:hover,.catalogue-pages a:focus-visible {background:var(--surface-2);outline:2px solid var(--gold)}
+.movie-card img[width="500"],img.detail-poster[width="500"] {max-width:100%;height:auto;aspect-ratio:2/3;object-fit:cover}
+.search-results-heading h2,.genre-page h1,.movie-info h2,.movie-info h3 {overflow-wrap:anywhere}
+@media(max-width:600px) {
+    .catalogue-pages {gap:8px;font-size:14px}
+    .catalogue-pages a {padding:0 10px}
+    .navbar nav {flex-wrap:wrap;row-gap:5px}
+    .navbar nav a,.share-links a {display:inline-flex;align-items:center;min-height:44px}
+    .search-results-heading > div,.search-page-form input,.profile-details {min-width:0}
+    .profile-details,.page-intro h1 {overflow-wrap:anywhere}
+    .search-page-form input,.search-page-form select,.library-tools input,.genre-page input {font-size:16px}
+}
