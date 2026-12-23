@@ -30,3 +30,13 @@ def licensed_for_playback(title):
         and isinstance(grant.get("reference"), str)
         and bool(grant["reference"].strip())
     )
+
+
+def playback_available(title):
+    allowed = settings.NEXSTREAM_ALLOWED_SLUGS
+    if commercial_mode() and (title.slug not in allowed or not licensed_for_playback(title)):
+        return False
+    return bool(
+        title.tmdb_id and settings.NEXSTREAM_ENABLED and settings.NEXSTREAM_API_KEY.strip()
+        and (not settings.IS_PRODUCTION or title.slug in allowed)
+    )

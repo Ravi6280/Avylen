@@ -1307,3 +1307,17 @@ nav a, .profile, .nav-logout-button { font-size: 12px; letter-spacing: .025em; }
 #title-suggestions a:hover, #title-suggestions [aria-selected="true"] {
     background: rgba(216,173,99,.16);
 }
+
+.library-tools {display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:20px 0}
+.library-tools input,.library-tools select,.library-remove {font:inherit;background:#171a22;color:#f5f5f7;border:1px solid #ffffff35;border-radius:9px;padding:10px 14px;max-width:100%;min-width:0}
+.library-tools input {flex:1 1 220px}
+.library-tools a,.library-remove {color:var(--gold-light);padding:10px;cursor:pointer}
+.watchlist-grid > div {min-width:0;overflow-wrap:anywhere}
+.watchlist-grid form {margin:10px 0}
+.watchlist-grid + .section-heading {margin-top:48px}
+.library-remove:hover {background:#34232a;color:#fff}
+@media(max-width:560px) {
+    .library-tools input {flex-basis:100%}
+    .library-tools select {flex:1 1 42%}
+    .library-remove {width:100%}
+}

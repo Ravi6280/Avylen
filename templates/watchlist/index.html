@@ -18,16 +18,50 @@
 <main id="main-content">
 <section class="content-section page-shell">
     <div class="page-intro"><span class="eyebrow">Your personal collection</span><h1>My watchlist<span class="title-period">.</span></h1><p class="recommendation-subtitle">Everything you've saved for a future movie night.</p></div>
+    <form class="library-tools" method="get">
+        <input type="search" name="q" maxlength="100" value="{{ query }}" placeholder="Search saved titles" aria-label="Search saved titles">
+        <select name="kind" aria-label="Title type">
+            <option value="">All titles</option>
+            <option value="movie" {% if kind == 'movie' %}selected{% endif %}>Movies</option>
+            <option value="series" {% if kind == 'series' %}selected{% endif %}>Series</option>
+        </select>
+        <select name="sort" aria-label="Sort watchlist">
+            <option value="">Recently saved</option>
+            <option value="oldest" {% if sort == 'oldest' %}selected{% endif %}>Oldest first</option>
+            <option value="title" {% if sort == 'title' %}selected{% endif %}>Title A-Z</option>
+            <option value="rating" {% if sort == 'rating' %}selected{% endif %}>Highest rated</option>
+        </select>
+        <button class="btn-primary">Apply</button>
+        <a href="{% url 'my_watchlist' %}">Reset</a>
+        <a href="{% url 'history' %}">Viewing history</a>
+    </form>
     <div class="movie-grid watchlist-grid">
         {% for item in items %}
+        <div>
         <a href="{% url 'movie_detail' item.title.slug %}" class="movie-card">
             {% include "poster_card.html" with poster=item.title detail=False only %}
             <div class="movie-info"><h3>{{ item.title.title }}</h3><span class="card-rating">{{ item.title.get_content_type_display }}</span></div>
         </a>
+        <form method="post" action="{% url 'remove_saved' item.pk %}">{% csrf_token %}
+            <button class="library-remove" aria-label="Remove {{ item.title.title }} from watchlist">Remove</button>
+        </form></div>
         {% empty %}
+        {% if query or kind %}<p>No matching saved titles.</p>{% else %}
         <div class="empty-state"><span class="empty-state-mark">＋</span><h3>Your watchlist is waiting</h3><p>Save movies and series you want to come back to. They'll be collected here.</p><a href="{% url 'search_movies' %}" class="btn-primary">Discover titles <span aria-hidden="true">↗</span></a></div>
+        {% endif %}
         {% endfor %}
     </div>
+    {% if picks %}
+    <div class="section-heading"><h2>Based on your saved genres</h2></div>
+    <div class="movie-grid">
+        {% for movie in picks %}
+        <a href="{% url 'movie_detail' movie.slug %}" class="movie-card">
+            {% include "poster_card.html" with poster=movie detail=False only %}
+            <div class="movie-info"><h3>{{ movie.title }}</h3><span class="card-rating">{{ movie.get_content_type_display }}</span></div>
+        </a>
+        {% endfor %}
+    </div>
+    {% endif %}
 </section>
 </main>
 <footer class="site-footer"><div class="footer-brand"><a href="/" class="logo">AVYLEN<span>.</span></a><p>Discover something worth watching.</p></div><div class="footer-meta">{% include "info_links.html" %}<a href="/">Back to discovery ↑</a><span>© 2026 AVYLEN.</span></div></footer>

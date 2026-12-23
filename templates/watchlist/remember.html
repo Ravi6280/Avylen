@@ -1,0 +1,6 @@
+{% if user.is_authenticated %}
+<label style="display:block;margin:16px 0;cursor:pointer">
+    <input type="checkbox" name="remember" value="yes" {% if remembered %}checked{% endif %}>
+    Save this {% if selected_episode %}episode{% else %}movie{% endif %} to my viewing history when I press play
+</label>
+{% endif %}

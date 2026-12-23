@@ -74,6 +74,7 @@
     {% elif vidcore_trial %}
         <form method="post" style="margin-bottom:16px">
             {% csrf_token %}
+            {% include 'watchlist/remember.html' %}
             <p>Player trial ? Choose an external player. Switching restarts the video. External players may show ads or popups. If VidCore fails to load, choose NexStream.</p>
             <button class="btn-primary" type="submit" name="action" value="vidcore">Play with VidCore</button>
             <button class="btn-secondary" type="submit" name="action" value="play">Play with NexStream</button>
@@ -104,6 +105,7 @@
     {% elif not playback_error and not vidcore_trial %}
         <form method="post">
             {% csrf_token %}
+            {% include 'watchlist/remember.html' %}
             <p>Playback uses NexStream, an external player that may show ads, open popups or redirect this tab.</p>
             <button class="btn-primary" name="action" value="play" type="submit">Play {% if selected_episode %}episode {{ selected_episode.episode_number }}{% else %}movie{% endif %}</button>
         </form>
@@ -129,6 +131,10 @@
         </section>
     {% endif %}
 
+    {% if remembered %}<p role="status">Saved to <a href="{% url 'history' %}">viewing history</a>. Playback time is not saved.</p>{% endif %}
+    {% if following %}
+    <p style="margin:20px 0"><a class="btn-secondary" href="{% url 'watch_title' movie.slug %}?season={{ following.season.season_number }}&amp;episode={{ following.episode_number }}">Next released episode &middot; S{{ following.season.season_number }} E{{ following.episode_number }} &middot; {{ following.title }}</a></p>
+    {% endif %}
     <a class="watch-back" href="{% url 'movie_detail' movie.slug %}">← Back to {{ movie.title }}</a>
 {% include "info_links.html" %}
 </main>

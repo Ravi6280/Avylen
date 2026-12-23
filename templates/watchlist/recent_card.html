@@ -1,0 +1,7 @@
+<a class="movie-card" href="{% if entry.available %}{{ entry.watch_url }}{% else %}{% url 'movie_detail' entry.title.slug %}{% endif %}">
+    {% include "poster_card.html" with poster=entry.title detail=False only %}
+    <div class="movie-info"><h3>{{ entry.title.title }}</h3>
+        <span class="card-rating">{% if entry.episode_id %}S{{ entry.episode.season.season_number }} E{{ entry.episode.episode_number }} &middot; {{ entry.episode.title }}{% else %}Movie{% endif %}</span>
+        {% if not entry.available %}<p>View details</p>{% endif %}
+    </div>
+</a>

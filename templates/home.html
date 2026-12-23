@@ -91,6 +91,16 @@
     </section>
     {% endif %}
 
+    {% if recent %}
+    <section class="content-section" id="continue-watching">
+        <div class="section-heading">
+            <div><span class="eyebrow">Your saved activity</span><h2>Continue watching</h2>
+            <p class="recommendation-subtitle">Return to the movie or episode. Playback time is not saved.</p></div>
+            <a class="btn-secondary" href="{% url 'history' %}">Full history</a>
+        </div>
+        <div class="movie-grid">{% for entry in recent %}{% include "watchlist/recent_card.html" %}{% endfor %}</div>
+    </section>
+    {% endif %}
     {% if weekly.movie or weekly.series %}
     <section class="content-section" id="weekly">
         <span class="eyebrow">On AVYLEN</span>

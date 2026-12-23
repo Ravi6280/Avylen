@@ -1,0 +1,44 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#08090c">
+    <title>Viewing history | AVYLEN</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header class="navbar">
+    <a href="/" class="logo">AVYLEN<span>.</span></a>
+    <nav aria-label="Main navigation"><a href="/">Home</a><a href="{% url 'profile' %}">My profile</a></nav>
+    <div class="nav-right"><a href="{% url 'search_movies' %}" class="profile">Discover titles</a></div>
+</header>
+<main id="main-content">
+<section class="content-section page-shell">
+    <div class="page-intro"><span class="eyebrow">Private to your account</span>
+        <h1>Viewing history</h1>
+        <p class="recommendation-subtitle">Your most recent saved launch for each movie or episode. Playback time is not recorded.</p>
+        <a href="{% url 'my_watchlist' %}" class="btn-secondary">My watchlist</a>
+    </div>
+    <div class="movie-grid watchlist-grid">
+        {% for entry in page %}
+        <div>{% include "watchlist/recent_card.html" %}
+            <p>{{ entry.opened_at|date:"j M Y, H:i" }} UTC</p>
+            <form method="post" action="{% url 'forget_history' entry.pk %}">{% csrf_token %}
+                <button class="library-remove" aria-label="Forget {{ entry.title.title }} {{ entry.episode.title }}">Forget</button>
+            </form>
+        </div>
+        {% empty %}<p>No saved plays yet. Check the history box before pressing Play to save a title here.</p>{% endfor %}
+    </div>
+    {% if page.has_other_pages %}<nav aria-label="History pages">
+        {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">Newer</a>{% endif %}
+        {% if page.has_next %}<a href="?page={{ page.next_page_number }}">Older</a>{% endif %}
+    </nav>{% endif %}
+</section>
+</main>
+<footer class="site-footer"><div class="footer-brand"><a href="/" class="logo">AVYLEN<span>.</span></a><p>Discover something worth watching.</p></div><div class="footer-meta">{% include "info_links.html" %}<a href="/">Back to discovery ↑</a><span>© 2026 AVYLEN.</span></div></footer>
+{% include "poster_credits.html" %}
+</body>
+</html>

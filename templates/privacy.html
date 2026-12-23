@@ -3,6 +3,8 @@
 <p>AVYLEN uses information to manage your account, remember your choices and recommend movies and series.</p>
 <h2>Accounts and preferences</h2>
 <p>Registration requires a username, email address and password. Django stores a password hash. Your ratings and watchlist are linked to your account. We use cookies for sign-in and to protect form submissions.</p>
+<h2>Viewing history</h2>
+<p>When signed in, you can choose to save a movie or episode each time you open a player. We keep the title, episode if applicable and latest opening time on your account. This records a request to play, even if the external player fails. We do not receive a playback position. Saved entries help you return to a title and avoid repeat suggestions. Remove them individually in <a href="{% url 'history' %}">Viewing history</a>. This is separate from visit analytics.</p>
 <h2>Visit analytics</h2>
 <p>When analytics are enabled, a random session cookie (avylen_visit) helps us count visits. Events can include the time, device category, page type, genre, title, season, episode, selected player and whether a search returned results. A play click does not tell us how long you watched.</p>
 <p>Analytics events exclude raw search text, IP addresses and account IDs. Hosting and network services may separately log requests, including URLs and IP addresses. Dashboard access is restricted to staff and authorized accounts.</p>

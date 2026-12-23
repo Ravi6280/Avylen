@@ -13,9 +13,11 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_POST, require_http_methods
 
 from movies.artwork import attach_display_posters
-from movies.licensing import commercial_mode, licensed_for_playback
+from movies.licensing import commercial_mode, playback_available
 from movies.forms import RatingForm
 from movies.guides import GUIDES
+from watchlist.discovery import continue_watching, next_episode
+from watchlist.models import HistoryEntry
 from movies.discovery import related, weekly_lists
 from movies.seo import list_schema, metadata
 from movies.models import Episode, Genre, Title, UserRating
@@ -47,6 +49,7 @@ def christmas_picks():
     return [movies[slug] for slug in order if slug in movies]
 
 
+@never_cache
 def home(request):
     featured = Title.objects.filter(
         is_published=True, is_featured=True
@@ -126,6 +129,10 @@ def home(request):
     homepage_titles = list(holiday) + [cover for _, _, cover in shelves]
     if featured:
         homepage_titles.append(featured)
+    recent = continue_watching(request.user) if request.user.is_authenticated else []
+    for entry in recent:
+        entry.available = playback_available(entry.title)
+        homepage_titles.append(entry.title)
     weekly = weekly_lists()
     homepage_titles.extend(weekly["movie"] + weekly["series"])
     homepage_titles.extend(trending_movies)
@@ -141,6 +148,7 @@ def home(request):
         "shelves": shelves,
         "featured": featured,
         "holiday": holiday,
+        "recent": recent,
         "weekly": weekly,
         "trending_movies": trending_movies,
         "popular_series": popular_series,
@@ -239,7 +247,7 @@ def movie_detail(request, slug):
         "tmdb_credits": personal,
         "movie": movie,
         "similar_movies": similar_movies,
-        "playback_available": _playback_available(movie),
+        "playback_available": playback_available(movie),
         "seasons": seasons,
         "current_rating": current_rating,
         "rating_form": rating_form,
@@ -323,23 +331,13 @@ def search_movies(request):
     })
 
 
-def _playback_available(title):
-    allowed = settings.NEXSTREAM_ALLOWED_SLUGS
-    if commercial_mode() and (title.slug not in allowed or not licensed_for_playback(title)):
-        return False
-    return bool(
-        title.tmdb_id and settings.NEXSTREAM_ENABLED and settings.NEXSTREAM_API_KEY.strip()
-        and (not settings.IS_PRODUCTION or title.slug in allowed)
-    )
-
-
 @never_cache
 @require_http_methods(["GET", "POST"])
 def watch_title(request, slug):
     """Render the player for a published movie or episode."""
     title = get_object_or_404(Title, slug=slug, is_published=True)
 
-    available = _playback_available(title)
+    available = playback_available(title)
     action = request.POST.get("action") if request.method == "POST" else None
     trial = available and not commercial_mode() and request.GET.get("trial") == "vidcore"
     vidcore = trial and action == "vidcore"
@@ -427,7 +425,14 @@ def watch_title(request, slug):
     if not available and not error:
         error = "Playback is currently unavailable for this title."
 
+    remembered = False
     if embed_url:
+        if request.user.is_authenticated and request.POST.get("remember") == "yes":
+            HistoryEntry.objects.update_or_create(
+                user=request.user, title=title, episode=selected_episode,
+                defaults={"opened_at": timezone.now()},
+            )
+            remembered = True
         request.insight = {
             "title_id": title.pk,
             "provider": "VidCore" if vidcore else "NexStream",
@@ -439,6 +444,8 @@ def watch_title(request, slug):
         "seasons": seasons,
         "selected_season": selected_season,
         "selected_episode": selected_episode,
+        "remembered": remembered,
+        "following": next_episode(selected_episode) if selected_episode and available else None,
         "embed_url": embed_url,
         "vidcore_trial": trial,
         "vidcore_active": vidcore,
